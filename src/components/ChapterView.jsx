@@ -1,8 +1,10 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { CHAPTER_FORMULAS } from '../data/chapterFormulas.js';
 import {
   ArrowLeft,
   BookOpen,
   CheckCircle2,
+  Calculator,
   Eye,
   FileText,
   HelpCircle,
@@ -72,7 +74,12 @@ export default function ChapterView({ chapter, totalChapters, onBack, onSelectCh
     };
   }, [chapter.id]);
 
-  const VisualsComp = VISUAL_COMPONENTS[chapter.id];
+  const VisualsComp = VISUAL_COMPONENTS[chapter.id] ||[
+  { id: 'visuals', label: 'Visuals', icon: Eye },
+  { id: 'theory', label: 'Theory Summary', icon: FileText },
+  { id: 'formulas', label: 'Formulas & Equations', icon: Calculator },
+  { id: 'qa', label: 'Exam Q&A', icon: HelpCircle },
+];
 
   return (
     <section className="space-y-6">
@@ -169,8 +176,31 @@ export default function ChapterView({ chapter, totalChapters, onBack, onSelectCh
             <VisualsComp theme={theme} />
           </Suspense>
         )}
-
-        {activeTab !== 'visuals' && (loading || !data) && (
+        {activeTab === 'formulas' && (
+  <div className="space-y-4">
+    <div>
+      <h2 className="text-lg font-bold">গুরুত্বপূর্ণ সূত্র, সমীকরণ ও উদাহরণ (Formulas & Equations)</h2>
+      <p className={`text-sm mt-0.5 ${theme.muted}`}>
+        অধ্যায় {chapter.bnNumber}-এর পরীক্ষার জন্য প্রয়োজনীয় সকল সূত্র ও রাসায়নিক সমীকরণ।
+      </p>
+    </div>
+    <div className="space-y-3.5">
+      {formulas.map((f, idx) => (
+        <div key={idx} className={`rounded-2xl border p-5 space-y-2.5 ${theme.innerBox}`}>
+          <h3 className="font-bold text-sm sm:text-base text-emerald-500">{f.title}</h3>
+          <div className={`rounded-xl border p-3.5 font-mono text-xs sm:text-sm font-semibold ${theme.cardStatic}`}>
+            {f.formula}
+          </div>
+          <p className={`text-xs sm:text-sm leading-relaxed ${theme.subtle}`}>
+            <span className="font-semibold text-teal-500 mr-1.5">উদাহরণ / নোট:</span>
+            {f.example}
+          </p>
+        </div>
+      ))}
+    </div>
+  </div>
+)}
+        {(activeTab === 'theory' || activeTab === 'qa') && (loading || !data) && (
           <div className="py-12 flex flex-col items-center justify-center gap-3">
             <Loader2 className="w-7 h-7 animate-spin text-emerald-500" />
             <p className={`text-sm ${theme.muted}`}>Loading Chapter {chapter.id} module...</p>
