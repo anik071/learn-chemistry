@@ -4,8 +4,10 @@ import {
   Eye, FileText, HelpCircle, ArrowRight, ArrowLeft, CheckCircle2, Clock, Sparkles, X, Layers, Loader2,
 } from 'lucide-react';
 import { SUBJECTS as RAW_SUBJECTS, CHAPTERS } from './data/chaptersMeta.js';
+import { PHYSICS_CHAPTERS } from './data/physicsChaptersMeta.js';
 
 const ChapterView = lazy(() => import('./components/ChapterView.jsx'));
+const PhysicsChapterView = lazy(() => import('./components/PhysicsChapterView.jsx'));
 
 const ICON_MAP = { chemistry: FlaskConical, physics: Atom, biology: Dna, math: Calculator };
 const SUBJECTS = RAW_SUBJECTS.map((s) => ({ ...s, icon: ICON_MAP[s.id] || FlaskConical }));
@@ -22,10 +24,12 @@ export default function App() {
     try { localStorage.setItem('nctb_chem_theme', isDark ? 'dark' : 'light'); } catch {}
   }, [isDark]);
 
+  const activeChapterList = activeSubject === 'physics' ? PHYSICS_CHAPTERS : CHAPTERS;
+
   const filteredChapters = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return CHAPTERS;
-    return CHAPTERS.filter(
+    if (!q) return activeChapterList;
+    return activeChapterList.filter(
       (ch) =>
         ch.enTitle.toLowerCase().includes(q) ||
         ch.bnTitle.toLowerCase().includes(q) ||
@@ -34,7 +38,7 @@ export default function App() {
         ch.bnNumber === q ||
         `chapter ${ch.id}`.includes(q)
     );
-  }, [searchQuery]);
+  }, [searchQuery, activeChapterList]);
 
   const theme = isDark
     ? {
@@ -75,6 +79,7 @@ export default function App() {
       };
 
   const activeSubjectObj = SUBJECTS.find((s) => s.id === activeSubject);
+  const isSupportedSubject = activeSubject === 'chemistry' || activeSubject === 'physics';
 
   return (
     <div className={`min-h-screen transition-colors duration-200 ${theme.page}`}>
@@ -83,11 +88,11 @@ export default function App() {
           <div className="flex flex-wrap items-center justify-between gap-3 py-3">
             <button
               type="button"
-              onClick={() => { setActiveSubject('chemistry'); setSelectedChapter(null); }}
+              onClick={() => { setActiveSubject('chemistry'); setSelectedChapter(null); setSearchQuery(''); }}
               className="flex items-center gap-2.5 text-left"
             >
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white">
-                <FlaskConical className="w-5 h-5" />
+                {activeSubject === 'physics' ? <Atom className="w-5 h-5" /> : <FlaskConical className="w-5 h-5" />}
               </div>
               <div>
                 <span className="font-bold text-base sm:text-lg block leading-none">NCTB Science</span>
@@ -103,7 +108,7 @@ export default function App() {
                   <button
                     key={subj.id}
                     type="button"
-                    onClick={() => { setActiveSubject(subj.id); setSelectedChapter(null); }}
+                    onClick={() => { setActiveSubject(subj.id); setSelectedChapter(null); setSearchQuery(''); }}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap ${
                       isSelected ? 'bg-emerald-600 text-white shadow-sm' : theme.pillInactive
                     }`}
@@ -116,7 +121,7 @@ export default function App() {
             </nav>
 
             <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-              {activeSubject === 'chemistry' && !selectedChapter && (
+              {isSupportedSubject && !selectedChapter && (
                 <div className="relative flex-1 sm:w-64">
                   <Search className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 ${theme.muted}`} />
                   <input
@@ -146,7 +151,7 @@ export default function App() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {activeSubject !== 'chemistry' ? (
+        {!isSupportedSubject ? (
           <section className={`rounded-2xl border p-10 text-center max-w-2xl mx-auto ${theme.cardStatic}`}>
             <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs border mb-3 ${theme.comingBadge}`}>
               <Clock className="w-3.5 h-3.5" /> Coming Soon
@@ -159,13 +164,23 @@ export default function App() {
           </section>
         ) : selectedChapter ? (
           <Suspense fallback={<div className="py-12 flex justify-center"><Loader2 className="w-7 h-7 animate-spin text-emerald-500" /></div>}>
-            <ChapterView
-              chapter={selectedChapter}
-              totalChapters={CHAPTERS.length}
-              onBack={() => setSelectedChapter(null)}
-              onSelectChapter={(id) => setSelectedChapter(CHAPTERS.find((c) => c.id === id) || null)}
-              theme={theme}
-            />
+            {activeSubject === 'physics' ? (
+              <PhysicsChapterView
+                chapter={selectedChapter}
+                totalChapters={PHYSICS_CHAPTERS.length}
+                onBack={() => setSelectedChapter(null)}
+                onSelectChapter={(id) => setSelectedChapter(PHYSICS_CHAPTERS.find((c) => c.id === id) || null)}
+                theme={theme}
+              />
+            ) : (
+              <ChapterView
+                chapter={selectedChapter}
+                totalChapters={CHAPTERS.length}
+                onBack={() => setSelectedChapter(null)}
+                onSelectChapter={(id) => setSelectedChapter(CHAPTERS.find((c) => c.id === id) || null)}
+                theme={theme}
+              />
+            )}
           </Suspense>
         ) : (
           <div className="space-y-8">
@@ -173,10 +188,14 @@ export default function App() {
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
                 <div className="space-y-2.5">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border bg-emerald-500/10 text-emerald-500 border-emerald-500/25">
-                    <Sparkles className="w-3.5 h-3.5" /> NCTB Bangladesh Curriculum • ২০২৬ শিক্ষাবর্ষ
+                    <Sparkles className="w-3.5 h-3.5" /> NCTB Bangladesh Curriculum • {activeSubject === 'physics' ? '২০২৫/২০২৬ শিক্ষাবর্ষ' : '২০২৬ শিক্ষাবর্ষ'}
                   </div>
-                  <h1 className="text-2xl sm:text-3xl font-bold">রসায়ন - নবম ও দশম শ্রেণি</h1>
-                  <p className={`text-base sm:text-lg font-medium ${theme.subtle}`}>Chemistry — Class 9–10</p>
+                  <h1 className="text-2xl sm:text-3xl font-bold">
+                    {activeSubject === 'physics' ? 'পদার্থবিজ্ঞান - নবম ও দশম শ্রেণি' : 'রসায়ন - নবম ও দশম শ্রেণি'}
+                  </h1>
+                  <p className={`text-base sm:text-lg font-medium ${theme.subtle}`}>
+                    {activeSubject === 'physics' ? 'Physics — Class 9–10' : 'Chemistry — Class 9–10'}
+                  </p>
                   <div className="flex flex-wrap gap-2 pt-2">
                     <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs border ${theme.cardStatic}`}><Eye className="w-3.5 h-3.5 text-emerald-500" /> Visual Concepts</span>
                     <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs border ${theme.cardStatic}`}><FileText className="w-3.5 h-3.5 text-teal-500" /> Theory Notes</span>
@@ -186,34 +205,47 @@ export default function App() {
                 <div className={`rounded-2xl border px-6 py-4 flex items-center gap-4 ${theme.cardStatic}`}>
                   <Layers className="w-7 h-7 text-emerald-500" />
                   <div>
-                    <div className="text-2xl font-bold">12 Chapters</div>
-                    <div className={`text-xs ${theme.muted}`}>১২টি অধ্যায় • Lazy-Loaded</div>
+                    <div className="text-2xl font-bold">{activeChapterList.length} Chapters</div>
+                    <div className={`text-xs ${theme.muted}`}>
+                      {activeSubject === 'physics' ? '১৩টি অধ্যায় • Lazy-Loaded' : '১২টি অধ্যায় • Lazy-Loaded'}
+                    </div>
                   </div>
                 </div>
               </div>
             </section>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filteredChapters.map((ch) => (
-                <article key={ch.id} className={`group rounded-2xl border p-5 flex flex-col justify-between transition-all ${theme.card}`}>
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3.5">
-                      <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${theme.badge}`}>অধ্যায় {ch.bnNumber} / Chapter {ch.id}</span>
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border ${theme.badge}`}>
-                        <CheckCircle2 className="w-3 h-3" /> Ready
-                      </span>
+              {filteredChapters.map((ch) => {
+                const isReady = ch.status !== 'coming_soon';
+                return (
+                  <article key={ch.id} className={`group rounded-2xl border p-5 flex flex-col justify-between transition-all ${theme.card}`}>
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-3.5">
+                        <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${theme.badge}`}>অধ্যায় {ch.bnNumber} / Chapter {ch.id}</span>
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border ${isReady ? theme.badge : theme.comingBadge}`}>
+                          {isReady ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
+                          {isReady ? 'Ready' : 'Coming Soon'}
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-bold group-hover:text-emerald-500 transition-colors">{ch.bnOrdinal}: {ch.bnTitle}</h3>
+                      <p className={`text-sm font-medium mt-1 ${theme.subtle}`}>{ch.enTitle}</p>
                     </div>
-                    <h3 className="text-lg font-bold group-hover:text-emerald-500 transition-colors">{ch.bnOrdinal}: {ch.bnTitle}</h3>
-                    <p className={`text-sm font-medium mt-1 ${theme.subtle}`}>{ch.enTitle}</p>
-                  </div>
-                  <div className={`mt-5 pt-4 border-t flex items-center justify-between ${theme.borderSubtle}`}>
-                    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${theme.muted}`}><BookOpen className="w-3.5 h-3.5 text-teal-500" /> Page {ch.page}</span>
-                    <button type="button" onClick={() => setSelectedChapter(ch)} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">
-                      <span>Explore Chapter</span><ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </article>
-              ))}
+                    <div className={`mt-5 pt-4 border-t flex items-center justify-between ${theme.borderSubtle}`}>
+                      <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${theme.muted}`}><BookOpen className="w-3.5 h-3.5 text-teal-500" /> Page {ch.page}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedChapter(ch)}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold ${
+                          isReady ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-slate-600 hover:bg-slate-700 text-white'
+                        }`}
+                      >
+                        <span>{isReady ? 'Explore Chapter' : 'View Outline'}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         )}
