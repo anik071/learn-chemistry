@@ -1,255 +1,456 @@
-import React, { useState, useMemo, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, Suspense, lazy } from 'react';
 import {
-  FlaskConical, Atom, Dna, Calculator, Search, Sun, Moon, BookOpen,
-  Eye, FileText, HelpCircle, ArrowRight, ArrowLeft, CheckCircle2, Clock, Sparkles, X, Layers, Loader2,
+  FlaskConical,
+  Atom,
+  Dna,
+  Calculator,
+  Search,
+  Sun,
+  Moon,
+  BookOpen,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  X,
+  Loader2,
+  Clapperboard,
+  Sparkles,
+  PlayCircle,
 } from 'lucide-react';
 import { SUBJECTS as RAW_SUBJECTS, CHAPTERS } from './data/chaptersMeta.js';
 import { PHYSICS_CHAPTERS } from './data/physicsChaptersMeta.js';
+import { UPCOMING_SUBJECTS } from './data/upcomingSubjects.js';
+import HeroArt from './components/HeroArt.jsx';
 
 const ChapterView = lazy(() => import('./components/ChapterView.jsx'));
 const PhysicsChapterView = lazy(() => import('./components/PhysicsChapterView.jsx'));
 
 const ICON_MAP = { chemistry: FlaskConical, physics: Atom, biology: Dna, math: Calculator };
 const SUBJECTS = RAW_SUBJECTS.map((s) => ({ ...s, icon: ICON_MAP[s.id] || FlaskConical }));
+const LISTS = { chemistry: CHAPTERS, physics: PHYSICS_CHAPTERS };
+const SUBJECT_COPY = {
+  chemistry: {
+    title: 'রসায়ন - নবম ও দশম শ্রেণি',
+    en: 'Chemistry — Class 9–10',
+    lead: 'পরমাণুর ভেতর থেকে রান্নাঘরের সাবান পর্যন্ত — প্রতিটি অধ্যায় চলমান অ্যানিমেশন, ইন্টারেক্টিভ ভিজ্যুয়াল আর পরীক্ষার প্রশ্নোত্তরে।',
+  },
+  physics: {
+    title: 'পদার্থবিজ্ঞান - নবম ও দশম শ্রেণি',
+    en: 'Physics — Class 9–10',
+    lead: 'ভার্নিয়ার স্কেল থেকে তেজস্ক্রিয় ক্ষয় — স্লাইডার ঘুরিয়ে নিজেই দেখো সূত্রগুলো কীভাবে কাজ করে।',
+  },
+};
+
+/* ---------------- hash routing: #/physics/3 ---------------- */
+function parseHash() {
+  const [, subject, ch] = (window.location.hash || '').replace(/^#/, '').split('/');
+  const valid = SUBJECTS.some((s) => s.id === subject);
+  return { subject: valid ? subject : 'chemistry', chapterId: ch ? Number(ch) : null };
+}
+
+function readVisited() {
+  try {
+    return JSON.parse(localStorage.getItem('nctb_visited') || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function makeTheme(isDark) {
+  return isDark
+    ? {
+        isDark: true,
+        page: 'bg-[#070d1a] text-slate-100',
+        nav: 'bg-[#070d1a]/80 border-slate-800/80',
+        card: 'bg-slate-900/70 border-slate-800 hover:border-emerald-500/50 hover:shadow-[0_12px_32px_-16px_rgba(16,185,129,0.45)]',
+        cardStatic: 'bg-slate-900/70 border-slate-800',
+        muted: 'text-slate-400',
+        subtle: 'text-slate-300',
+        input: 'bg-slate-900 border-slate-700 text-slate-100 placeholder-slate-500 focus:border-emerald-500',
+        pillInactive: 'text-slate-300 hover:bg-white/5 hover:text-white',
+        hero: 'bg-gradient-to-br from-slate-900 via-[#0b1628] to-emerald-950/70 border-slate-800',
+        badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        comingBadge: 'bg-slate-800 text-slate-400 border-slate-700',
+        tabBar: 'bg-slate-900/85 border-slate-800',
+        tabActive: 'bg-emerald-600 text-white shadow-sm',
+        tabInactive: 'text-slate-300 hover:text-white hover:bg-white/5',
+        innerBox: 'bg-slate-950/50 border-slate-800',
+        borderSubtle: 'border-slate-800',
+        divide: 'divide-slate-800',
+      }
+    : {
+        isDark: false,
+        page: 'bg-[#f5f7f6] text-slate-900',
+        nav: 'bg-white/80 border-slate-200/80',
+        card: 'bg-white border-slate-200 hover:border-emerald-400 hover:shadow-[0_14px_32px_-18px_rgba(5,150,105,0.45)]',
+        cardStatic: 'bg-white border-slate-200',
+        muted: 'text-slate-500',
+        subtle: 'text-slate-700',
+        input: 'bg-white border-slate-200 text-slate-900 placeholder-slate-400 focus:border-emerald-500',
+        pillInactive: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+        hero: 'bg-gradient-to-br from-white via-emerald-50/60 to-teal-50/90 border-slate-200',
+        badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        comingBadge: 'bg-slate-100 text-slate-600 border-slate-200',
+        tabBar: 'bg-white/85 border-slate-200',
+        tabActive: 'bg-emerald-600 text-white shadow-sm',
+        tabInactive: 'text-slate-600 hover:text-slate-900 hover:bg-slate-100',
+        innerBox: 'bg-slate-50/80 border-slate-200',
+        borderSubtle: 'border-slate-200',
+        divide: 'divide-slate-200',
+      };
+}
 
 export default function App() {
   const [isDark, setIsDark] = useState(() => {
-    try { return localStorage.getItem('nctb_chem_theme') === 'dark'; } catch { return false; }
+    try {
+      return localStorage.getItem('nctb_chem_theme') === 'dark';
+    } catch {
+      return false;
+    }
   });
-  const [activeSubject, setActiveSubject] = useState('chemistry');
+  const [route, setRoute] = useState(parseHash);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedChapter, setSelectedChapter] = useState(null);
+  const [visited, setVisited] = useState(readVisited);
+
+  const activeSubject = route.subject;
+  const chapterList = LISTS[activeSubject];
+  const selectedChapter = chapterList && route.chapterId ? chapterList.find((c) => c.id === route.chapterId) || null : null;
 
   useEffect(() => {
-    try { localStorage.setItem('nctb_chem_theme', isDark ? 'dark' : 'light'); } catch {}
+    document.documentElement.classList.toggle('dark', isDark);
+    try {
+      localStorage.setItem('nctb_chem_theme', isDark ? 'dark' : 'light');
+    } catch {}
   }, [isDark]);
 
-  const activeChapterList = activeSubject === 'physics' ? PHYSICS_CHAPTERS : CHAPTERS;
+  useEffect(() => {
+    const onHash = () => setRoute(parseHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  const navigate = useCallback((subject, chapterId = null) => {
+    const hash = chapterId ? `#/${subject}/${chapterId}` : `#/${subject}`;
+    if (window.location.hash !== hash) window.location.hash = hash;
+    setRoute({ subject, chapterId });
+    setSearchQuery('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  // remember opened chapters
+  useEffect(() => {
+    if (!selectedChapter) return;
+    setVisited((prev) => {
+      const list = prev[activeSubject] || [];
+      if (list.includes(selectedChapter.id) && prev[`${activeSubject}_last`] === selectedChapter.id) return prev;
+      const next = { ...prev, [activeSubject]: Array.from(new Set([...list, selectedChapter.id])), [`${activeSubject}_last`]: selectedChapter.id };
+      try {
+        localStorage.setItem('nctb_visited', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }, [selectedChapter, activeSubject]);
+
+  useEffect(() => {
+    const subj = SUBJECTS.find((s) => s.id === activeSubject);
+    document.title = selectedChapter
+      ? `${selectedChapter.bnTitle} — ${subj?.labelBn} | NCTB Science Lab`
+      : `${subj?.labelBn} — নবম ও দশম শ্রেণি | NCTB Science Lab`;
+  }, [activeSubject, selectedChapter]);
 
   const filteredChapters = useMemo(() => {
+    if (!chapterList) return [];
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return activeChapterList;
-    return activeChapterList.filter(
+    if (!q) return chapterList;
+    return chapterList.filter(
       (ch) =>
         ch.enTitle.toLowerCase().includes(q) ||
         ch.bnTitle.toLowerCase().includes(q) ||
-        ch.bnOrdinal.toLowerCase().includes(q) ||
+        ch.summary?.toLowerCase().includes(q) ||
         String(ch.id) === q ||
-        ch.bnNumber === q ||
-        `chapter ${ch.id}`.includes(q)
+        ch.bnNumber === q
     );
-  }, [searchQuery, activeChapterList]);
+  }, [searchQuery, chapterList]);
 
-  const theme = isDark
-    ? {
-        page: 'bg-slate-950 text-slate-100',
-        nav: 'bg-slate-900/90 border-slate-800',
-        card: 'bg-slate-900 border-slate-800 hover:border-emerald-500/50',
-        cardStatic: 'bg-slate-900 border-slate-800',
-        muted: 'text-slate-400',
-        subtle: 'text-slate-300',
-        input: 'bg-slate-800/80 border-slate-700 text-slate-100 placeholder-slate-400 focus:border-emerald-500',
-        pillInactive: 'text-slate-300 hover:bg-slate-800 hover:text-white',
-        hero: 'bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/50 border-slate-800',
-        badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-        comingBadge: 'bg-slate-800 text-slate-400 border-slate-700',
-        tabBar: 'bg-slate-800/70 border-slate-700',
-        tabActive: 'bg-emerald-600 text-white shadow-sm',
-        tabInactive: 'text-slate-300 hover:text-white',
-        innerBox: 'bg-slate-800/50 border-slate-700/70',
-        borderSubtle: 'border-slate-800',
-      }
-    : {
-        page: 'bg-slate-50 text-slate-900',
-        nav: 'bg-white/90 border-slate-200',
-        card: 'bg-white border-slate-200 hover:border-emerald-400 hover:shadow-md',
-        cardStatic: 'bg-white border-slate-200',
-        muted: 'text-slate-500',
-        subtle: 'text-slate-600',
-        input: 'bg-slate-100 border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-500',
-        pillInactive: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-        hero: 'bg-gradient-to-br from-white via-emerald-50/40 to-teal-50/70 border-slate-200',
-        badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        comingBadge: 'bg-slate-100 text-slate-600 border-slate-200',
-        tabBar: 'bg-slate-100 border-slate-200',
-        tabActive: 'bg-white text-emerald-700 shadow-sm',
-        tabInactive: 'text-slate-600 hover:text-slate-900',
-        innerBox: 'bg-slate-50 border-slate-200/80',
-        borderSubtle: 'border-slate-200',
-      };
-
-  const activeSubjectObj = SUBJECTS.find((s) => s.id === activeSubject);
-  const isSupportedSubject = activeSubject === 'chemistry' || activeSubject === 'physics';
+  const theme = makeTheme(isDark);
+  const isSupported = Boolean(chapterList);
+  const visitedList = visited[activeSubject] || [];
+  const lastId = visited[`${activeSubject}_last`];
+  const lastChapter = chapterList?.find((c) => c.id === lastId);
+  const copy = SUBJECT_COPY[activeSubject];
+  const upcoming = UPCOMING_SUBJECTS[activeSubject];
 
   return (
-    <div className={`min-h-screen transition-colors duration-200 ${theme.page}`}>
-      <header className={`sticky top-0 z-30 border-b backdrop-blur-md ${theme.nav}`}>
+    <div className={`min-h-screen flex flex-col transition-colors duration-300 ${theme.page}`}>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-emerald-600 focus:text-white"
+      >
+        মূল অংশে যাও
+      </a>
+
+      <header className={`sticky top-0 z-30 border-b backdrop-blur-xl ${theme.nav}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <button
-              type="button"
-              onClick={() => { setActiveSubject('chemistry'); setSelectedChapter(null); setSearchQuery(''); }}
-              className="flex items-center gap-2.5 text-left"
-            >
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white">
-                {activeSubject === 'physics' ? <Atom className="w-5 h-5" /> : <FlaskConical className="w-5 h-5" />}
-              </div>
-              <div>
-                <span className="font-bold text-base sm:text-lg block leading-none">NCTB Science</span>
-                <span className={`text-xs ${theme.muted}`}>Class 9–10 • ২০২৬ শিক্ষাবর্ষ</span>
-              </div>
+          <div className="flex items-center justify-between gap-3 h-16">
+            <button type="button" onClick={() => navigate(activeSubject)} className="press flex items-center gap-2.5 text-left shrink-0" aria-label="হোম">
+              <span className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-[0_6px_16px_-6px_rgba(5,150,105,0.7)]">
+                <Atom className="w-5 h-5" />
+              </span>
+              <span>
+                <span className="font-display font-bold text-base sm:text-lg block leading-none">NCTB Science Lab</span>
+                <span className={`text-xs ${theme.muted}`}>নবম–দশম শ্রেণি • ২০২৬</span>
+              </span>
             </button>
 
-            <nav className="flex items-center gap-1 overflow-x-auto">
+            <nav className="hidden md:flex items-center gap-1" aria-label="বিষয়">
               {SUBJECTS.map((subj) => {
                 const Icon = subj.icon;
-                const isSelected = activeSubject === subj.id;
+                const isSel = activeSubject === subj.id;
                 return (
                   <button
                     key={subj.id}
                     type="button"
-                    onClick={() => { setActiveSubject(subj.id); setSelectedChapter(null); setSearchQuery(''); }}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap ${
-                      isSelected ? 'bg-emerald-600 text-white shadow-sm' : theme.pillInactive
+                    aria-current={isSel ? 'page' : undefined}
+                    onClick={() => navigate(subj.id)}
+                    className={`press flex items-center gap-1.5 h-10 px-3.5 rounded-xl text-sm font-semibold whitespace-nowrap ${
+                      isSel ? 'bg-emerald-600 text-white shadow-sm' : theme.pillInactive
                     }`}
                   >
                     <Icon className="w-4 h-4" />
-                    <span>{subj.label}</span>
+                    <span>{subj.labelBn}</span>
+                    {!LISTS[subj.id] && <span className={`ml-0.5 text-[10px] font-medium ${isSel ? 'text-emerald-100' : theme.muted}`}>শীঘ্রই</span>}
                   </button>
                 );
               })}
             </nav>
 
-            <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-              {isSupportedSubject && !selectedChapter && (
-                <div className="relative flex-1 sm:w-64">
-                  <Search className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 ${theme.muted}`} />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search chapter name or #..."
-                    className={`w-full pl-9 pr-8 py-1.5 text-sm rounded-lg border outline-none ${theme.input}`}
-                  />
-                  {searchQuery && (
-                    <button type="button" onClick={() => setSearchQuery('')} className={`absolute right-2.5 top-1/2 -translate-y-1/2 ${theme.muted}`}>
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-              )}
-              <button
-                type="button"
-                onClick={() => setIsDark((p) => !p)}
-                className={`p-2 rounded-lg border ${isDark ? 'bg-slate-800 border-slate-700 text-amber-400' : 'bg-slate-100 border-slate-200 text-slate-700'}`}
-              >
-                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsDark((p) => !p)}
+              aria-label={isDark ? 'লাইট মোড চালু করো' : 'ডার্ক মোড চালু করো'}
+              className={`press w-11 h-11 inline-flex items-center justify-center rounded-xl border ${
+                isDark ? 'bg-slate-900 border-slate-700 text-amber-300' : 'bg-white border-slate-200 text-slate-700'
+              }`}
+            >
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
           </div>
+          {/* mobile subject switcher */}
+          <nav className="md:hidden flex gap-1 pb-2.5 overflow-x-auto no-scrollbar" aria-label="বিষয়">
+            {SUBJECTS.map((subj) => {
+              const Icon = subj.icon;
+              const isSel = activeSubject === subj.id;
+              return (
+                <button
+                  key={subj.id}
+                  type="button"
+                  aria-current={isSel ? 'page' : undefined}
+                  onClick={() => navigate(subj.id)}
+                  className={`press flex-1 flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl text-sm font-semibold whitespace-nowrap ${
+                    isSel ? 'bg-emerald-600 text-white' : theme.pillInactive
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  {subj.labelBn}
+                </button>
+              );
+            })}
+          </nav>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {!isSupportedSubject ? (
-          <section className={`rounded-2xl border p-10 text-center max-w-2xl mx-auto ${theme.cardStatic}`}>
-            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs border mb-3 ${theme.comingBadge}`}>
-              <Clock className="w-3.5 h-3.5" /> Coming Soon
-            </span>
-            <h1 className="text-2xl font-bold mb-2">{activeSubjectObj?.labelBn} ({activeSubjectObj?.label})</h1>
-            <p className={`text-sm mb-6 ${theme.muted}`}>Chapters are currently in preparation.</p>
-            <button type="button" onClick={() => setActiveSubject('chemistry')} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium">
-              <ArrowLeft className="w-4 h-4" /> Back to Chemistry
-            </button>
-          </section>
-        ) : selectedChapter ? (
-          <Suspense fallback={<div className="py-12 flex justify-center"><Loader2 className="w-7 h-7 animate-spin text-emerald-500" /></div>}>
+      <main id="main" className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        {isSupported && selectedChapter ? (
+          <Suspense
+            fallback={
+              <div className="py-24 flex justify-center">
+                <Loader2 className="w-7 h-7 animate-spin text-emerald-500" />
+              </div>
+            }
+          >
             {activeSubject === 'physics' ? (
               <PhysicsChapterView
                 chapter={selectedChapter}
                 totalChapters={PHYSICS_CHAPTERS.length}
-                onBack={() => setSelectedChapter(null)}
-                onSelectChapter={(id) => setSelectedChapter(PHYSICS_CHAPTERS.find((c) => c.id === id) || null)}
+                onBack={() => navigate('physics')}
+                onSelectChapter={(id) => navigate('physics', id)}
                 theme={theme}
               />
             ) : (
               <ChapterView
                 chapter={selectedChapter}
                 totalChapters={CHAPTERS.length}
-                onBack={() => setSelectedChapter(null)}
-                onSelectChapter={(id) => setSelectedChapter(CHAPTERS.find((c) => c.id === id) || null)}
+                onBack={() => navigate('chemistry')}
+                onSelectChapter={(id) => navigate('chemistry', id)}
                 theme={theme}
               />
             )}
           </Suspense>
         ) : (
-          <div className="space-y-8">
-            <section className={`rounded-2xl border p-6 sm:p-8 ${theme.hero}`}>
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                <div className="space-y-2.5">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border bg-emerald-500/10 text-emerald-500 border-emerald-500/25">
-                    <Sparkles className="w-3.5 h-3.5" /> NCTB Bangladesh Curriculum • {activeSubject === 'physics' ? '২০২৫/২০২৬ শিক্ষাবর্ষ' : '২০২৬ শিক্ষাবর্ষ'}
-                  </div>
-                  <h1 className="text-2xl sm:text-3xl font-bold">
-                    {activeSubject === 'physics' ? 'পদার্থবিজ্ঞান - নবম ও দশম শ্রেণি' : 'রসায়ন - নবম ও দশম শ্রেণি'}
+          <div className="space-y-8 sm:space-y-10">
+            {/* Hero */}
+            <section className={`enter relative overflow-hidden rounded-3xl border ${theme.hero}`}>
+              <div className="absolute inset-0 lab-grid pointer-events-none" aria-hidden="true" />
+              <div className="relative grid md:grid-cols-[1.25fr_1fr] items-center gap-6 p-6 sm:p-10">
+                <div className="space-y-4">
+                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25">
+                    <Sparkles className="w-3.5 h-3.5" /> NCTB পাঠ্যবই অনুসারে • ২০২৬ শিক্ষাবর্ষ
+                  </span>
+                  <h1 className="text-3xl sm:text-5xl font-extrabold leading-[1.1] tracking-tight">
+                    {isSupported ? copy.title : upcoming.title}
                   </h1>
-                  <p className={`text-base sm:text-lg font-medium ${theme.subtle}`}>
-                    {activeSubject === 'physics' ? 'Physics — Class 9–10' : 'Chemistry — Class 9–10'}
-                  </p>
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs border ${theme.cardStatic}`}><Eye className="w-3.5 h-3.5 text-emerald-500" /> Visual Concepts</span>
-                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs border ${theme.cardStatic}`}><FileText className="w-3.5 h-3.5 text-teal-500" /> Theory Notes</span>
-                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs border ${theme.cardStatic}`}><HelpCircle className="w-3.5 h-3.5 text-emerald-500" /> Exam Q&A</span>
-                  </div>
+                  <p className={`text-base sm:text-lg font-medium ${theme.subtle}`}>{isSupported ? copy.en : upcoming.enTitle}</p>
+                  {isSupported ? (
+                    <>
+                      <p className={`text-[15px] sm:text-base leading-relaxed max-w-xl ${theme.muted}`}>{copy.lead}</p>
+                      <div className="flex flex-wrap items-center gap-3 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => navigate(activeSubject, lastChapter ? lastChapter.id : 1)}
+                          className="press inline-flex items-center gap-2 h-12 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-[0_10px_24px_-10px_rgba(5,150,105,0.8)]"
+                        >
+                          <PlayCircle className="w-5 h-5" />
+                          {lastChapter ? `চালিয়ে যাও: অধ্যায় ${lastChapter.bnNumber}` : 'অধ্যায় ১ থেকে শুরু করো'}
+                        </button>
+                        <span className={`inline-flex items-center gap-2 text-sm ${theme.muted}`}>
+                          <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                            {visitedList.length}/{chapterList.length}
+                          </span>
+                          অধ্যায় দেখা হয়েছে
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <p className={`text-[15px] sm:text-base leading-relaxed max-w-xl ${theme.muted}`}>
+                      এই বিষয়ের অধ্যায়ের তালিকা প্রস্তুত — পাঠ, অ্যানিমেশন ও প্রশ্নোত্তর শীঘ্রই যুক্ত হবে। ততক্ষণ রসায়ন বা পদার্থবিজ্ঞান ঘুরে দেখো।
+                    </p>
+                  )}
                 </div>
-                <div className={`rounded-2xl border px-6 py-4 flex items-center gap-4 ${theme.cardStatic}`}>
-                  <Layers className="w-7 h-7 text-emerald-500" />
-                  <div>
-                    <div className="text-2xl font-bold">{activeChapterList.length} Chapters</div>
-                    <div className={`text-xs ${theme.muted}`}>
-                      {activeSubject === 'physics' ? '১৩টি অধ্যায় • Lazy-Loaded' : '১২টি অধ্যায় • Lazy-Loaded'}
-                    </div>
-                  </div>
+                <div className="hidden sm:flex justify-center md:justify-end">
+                  <HeroArt subject={activeSubject} />
                 </div>
               </div>
             </section>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filteredChapters.map((ch) => {
-                const isReady = ch.status !== 'coming_soon';
-                return (
-                  <article key={ch.id} className={`group rounded-2xl border p-5 flex flex-col justify-between transition-all ${theme.card}`}>
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-3.5">
-                        <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${theme.badge}`}>অধ্যায় {ch.bnNumber} / Chapter {ch.id}</span>
-                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border ${isReady ? theme.badge : theme.comingBadge}`}>
-                          {isReady ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-                          {isReady ? 'Ready' : 'Coming Soon'}
-                        </span>
-                      </div>
-                      <h3 className="text-lg font-bold group-hover:text-emerald-500 transition-colors">{ch.bnOrdinal}: {ch.bnTitle}</h3>
-                      <p className={`text-sm font-medium mt-1 ${theme.subtle}`}>{ch.enTitle}</p>
-                    </div>
-                    <div className={`mt-5 pt-4 border-t flex items-center justify-between ${theme.borderSubtle}`}>
-                      <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${theme.muted}`}><BookOpen className="w-3.5 h-3.5 text-teal-500" /> Page {ch.page}</span>
+            {isSupported ? (
+              <section aria-labelledby="chapters-heading" className="space-y-5">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <h2 id="chapters-heading" className="text-xl sm:text-2xl font-bold">
+                      অধ্যায়সমূহ
+                    </h2>
+                    <p className={`text-sm ${theme.muted}`}>{chapterList.length}টি অধ্যায় • প্রতিটিতে লাইভ অ্যানিমেশন</p>
+                  </div>
+                  <div className="relative w-full sm:w-80">
+                    <label htmlFor="chapter-search" className="sr-only">
+                      অধ্যায় খোঁজো
+                    </label>
+                    <Search className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${theme.muted}`} />
+                    <input
+                      id="chapter-search"
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="অধ্যায়ের নাম, বিষয় বা নম্বর..."
+                      className={`w-full h-11 pl-10 pr-10 text-sm rounded-xl border outline-none transition-colors ${theme.input}`}
+                    />
+                    {searchQuery && (
                       <button
                         type="button"
-                        onClick={() => setSelectedChapter(ch)}
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold ${
-                          isReady ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-slate-600 hover:bg-slate-700 text-white'
-                        }`}
+                        aria-label="খোঁজা মুছে ফেলো"
+                        onClick={() => setSearchQuery('')}
+                        className={`absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 inline-flex items-center justify-center rounded-lg ${theme.muted}`}
                       >
-                        <span>{isReady ? 'Explore Chapter' : 'View Outline'}</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <X className="w-4 h-4" />
                       </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+                    )}
+                  </div>
+                </div>
+
+                {filteredChapters.length === 0 ? (
+                  <div className={`rounded-2xl border p-10 text-center ${theme.cardStatic}`}>
+                    <p className="font-semibold">“{searchQuery}” নামে কোনো অধ্যায় পাওয়া যায়নি</p>
+                    <p className={`text-sm mt-1 ${theme.muted}`}>অন্য শব্দে চেষ্টা করো, যেমন “বন্ধন” বা “আলো”।</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                    {filteredChapters.map((ch, idx) => {
+                      const seen = visitedList.includes(ch.id);
+                      return (
+                        <button
+                          key={ch.id}
+                          type="button"
+                          onClick={() => navigate(activeSubject, ch.id)}
+                          style={{ '--i': idx }}
+                          className={`enter lift press group text-left rounded-2xl border p-5 flex flex-col ${theme.card}`}
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <span className="font-display text-4xl font-extrabold leading-none text-emerald-600/90 dark:text-emerald-400/90 tabular-nums">
+                              {ch.bnNumber.padStart(2, '০')}
+                            </span>
+                            {seen ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                                <CheckCircle2 className="w-3 h-3" /> দেখা হয়েছে
+                              </span>
+                            ) : (
+                              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${theme.comingBadge}`}>
+                                <Clapperboard className="w-3 h-3" /> অ্যানিমেশন
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="text-lg font-bold mt-3 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">{ch.bnTitle}</h3>
+                          <p className={`text-sm font-medium ${theme.subtle}`}>{ch.enTitle}</p>
+                          <p className={`text-sm mt-2 leading-relaxed line-clamp-2 ${theme.muted}`}>{ch.summary}</p>
+                          <div className={`mt-auto pt-4 flex items-center justify-between text-xs font-medium ${theme.muted}`}>
+                            <span className="inline-flex items-center gap-1.5 mt-3">
+                              <BookOpen className="w-3.5 h-3.5 text-teal-500" /> পৃষ্ঠা {ch.page}
+                            </span>
+                            <span className="inline-flex items-center gap-1 mt-3 font-semibold text-emerald-600 dark:text-emerald-400">
+                              পড়ো <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            ) : (
+              <section aria-labelledby="outline-heading" className="space-y-5">
+                <div>
+                  <h2 id="outline-heading" className="text-xl sm:text-2xl font-bold">
+                    অধ্যায়ের তালিকা
+                  </h2>
+                  <p className={`text-sm ${theme.muted}`}>{upcoming.chapters.length}টি অধ্যায় • কনটেন্ট তৈরি হচ্ছে</p>
+                </div>
+                <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {upcoming.chapters.map((ch, idx) => (
+                    <li
+                      key={ch.id}
+                      style={{ '--i': idx }}
+                      className={`enter rounded-2xl border border-dashed p-4 flex items-center gap-4 ${theme.cardStatic}`}
+                    >
+                      <span className="font-display text-2xl font-extrabold w-10 text-slate-400 dark:text-slate-600 tabular-nums">{ch.bnNumber.padStart(2, '০')}</span>
+                      <span className="min-w-0">
+                        <span className="block font-semibold">{ch.bnTitle}</span>
+                        <span className={`block text-sm ${theme.muted}`}>{ch.enTitle}</span>
+                      </span>
+                      <Clock className={`w-4 h-4 ml-auto shrink-0 ${theme.muted}`} aria-label="শীঘ্রই" />
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
           </div>
         )}
       </main>
+
+      <footer className={`border-t ${theme.borderSubtle}`}>
+        <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-sm flex flex-wrap items-center justify-between gap-2 ${theme.muted}`}>
+          <span>NCTB নবম–দশম শ্রেণির পাঠ্যবই (২০২৬ শিক্ষাবর্ষ) অনুসারে তৈরি</span>
+          <span>রসায়ন • পদার্থবিজ্ঞান • জীববিজ্ঞান ও উচ্চতর গণিত শীঘ্রই</span>
+        </div>
+      </footer>
     </div>
   );
 }
