@@ -1,0 +1,28 @@
+import React, { lazy } from 'react';
+import SubjectChapterView from './SubjectChapterView.jsx';
+import { MATH_CHAPTERS } from '../data/mathChaptersMeta.js';
+
+const range = (n) => Array.from({ length: n }, (_, i) => i + 1);
+const dataModules = import.meta.glob('../data/math/chapter*.js');
+const animModules = import.meta.glob('./anim/math/MathAnim*.jsx');
+
+const CONFIG = {
+  subjectBn: 'গণিত',
+  chapters: MATH_CHAPTERS,
+  dataLoaders: Object.fromEntries(range(17).map((i) => [i, dataModules[`../data/math/chapter${i}.js`]])),
+  anims: Object.fromEntries(
+    range(17)
+      .filter((i) => animModules[`./anim/math/MathAnim${i}.jsx`])
+      .map((i) => [i, lazy(animModules[`./anim/math/MathAnim${i}.jsx`])])
+  ),
+  hasTeach: true,
+  hasExamples: true,
+  formulasSub: (ch) => `অধ্যায় ${ch.bnNumber}-এর সব জরুরি সূত্র — প্রতিটির সাথে কখন ব্যবহার করবে তার উদাহরণ।`,
+  tableCols: ['বিষয়', 'ব্যাখ্যা / উদাহরণ'],
+  shortTitle: 'সংক্ষিপ্ত প্রশ্ন ও সমাধান',
+  answerLabel: 'সমাধান:',
+};
+
+export default function MathChapterView(props) {
+  return <SubjectChapterView {...props} config={CONFIG} />;
+}

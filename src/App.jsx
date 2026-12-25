@@ -16,23 +16,38 @@ import {
   Clapperboard,
   Sparkles,
   PlayCircle,
+  Sigma,
 } from 'lucide-react';
 import { SUBJECTS as RAW_SUBJECTS, CHAPTERS } from './data/chaptersMeta.js';
 import { PHYSICS_CHAPTERS } from './data/physicsChaptersMeta.js';
+import { MATH_CHAPTERS, HMATH_CHAPTERS } from './data/mathChaptersMeta.js';
 import { UPCOMING_SUBJECTS } from './data/upcomingSubjects.js';
 import HeroArt from './components/HeroArt.jsx';
 
 const ChapterView = lazy(() => import('./components/ChapterView.jsx'));
 const PhysicsChapterView = lazy(() => import('./components/PhysicsChapterView.jsx'));
+const MathChapterView = lazy(() => import('./components/MathChapterView.jsx'));
+const HigherMathChapterView = lazy(() => import('./components/HigherMathChapterView.jsx'));
+const VIEWS = { chemistry: ChapterView, physics: PhysicsChapterView, math: MathChapterView, hmath: HigherMathChapterView };
 
-const ICON_MAP = { chemistry: FlaskConical, physics: Atom, biology: Dna, math: Calculator };
+const ICON_MAP = { chemistry: FlaskConical, physics: Atom, biology: Dna, math: Calculator, hmath: Sigma };
 const SUBJECTS = RAW_SUBJECTS.map((s) => ({ ...s, icon: ICON_MAP[s.id] || FlaskConical }));
-const LISTS = { chemistry: CHAPTERS, physics: PHYSICS_CHAPTERS };
+const LISTS = { chemistry: CHAPTERS, physics: PHYSICS_CHAPTERS, math: MATH_CHAPTERS, hmath: HMATH_CHAPTERS };
 const SUBJECT_COPY = {
   chemistry: {
     title: 'রসায়ন - নবম ও দশম শ্রেণি',
     en: 'Chemistry — Class 9–10',
     lead: 'পরমাণুর ভেতর থেকে রান্নাঘরের সাবান পর্যন্ত — প্রতিটি অধ্যায় চলমান অ্যানিমেশন, ইন্টারেক্টিভ ভিজ্যুয়াল আর পরীক্ষার প্রশ্নোত্তরে।',
+  },
+  math: {
+    title: 'গণিত - নবম ও দশম শ্রেণি',
+    en: 'Mathematics — Class 9–10',
+    lead: 'সংখ্যারেখা থেকে পরিসংখ্যান — প্রতিটি অধ্যায়ে চলমান অ্যানিমেশন, ধাপে ধাপে সমাধান আর ক্লাসে পড়ানোর পূর্ণ পাঠ পরিকল্পনা।',
+  },
+  hmath: {
+    title: 'উচ্চতর গণিত - নবম ও দশম শ্রেণি',
+    en: 'Higher Mathematics — Class 9–10',
+    lead: 'ফাংশনের লেখচিত্র, প্যাসকেলের ত্রিভুজ, ভেক্টর আর সম্ভাবনা — নিজে স্লাইডার ঘুরিয়ে দেখো, তারপর ধাপে ধাপে সমাধান মিলিয়ে নাও।',
   },
   physics: {
     title: 'পদার্থবিজ্ঞান - নবম ও দশম শ্রেণি',
@@ -268,23 +283,18 @@ export default function App() {
               </div>
             }
           >
-            {activeSubject === 'physics' ? (
-              <PhysicsChapterView
-                chapter={selectedChapter}
-                totalChapters={PHYSICS_CHAPTERS.length}
-                onBack={() => navigate('physics')}
-                onSelectChapter={(id) => navigate('physics', id)}
-                theme={theme}
-              />
-            ) : (
-              <ChapterView
-                chapter={selectedChapter}
-                totalChapters={CHAPTERS.length}
-                onBack={() => navigate('chemistry')}
-                onSelectChapter={(id) => navigate('chemistry', id)}
-                theme={theme}
-              />
-            )}
+            {(() => {
+              const View = VIEWS[activeSubject];
+              return (
+                <View
+                  chapter={selectedChapter}
+                  totalChapters={chapterList.length}
+                  onBack={() => navigate(activeSubject)}
+                  onSelectChapter={(id) => navigate(activeSubject, id)}
+                  theme={theme}
+                />
+              );
+            })()}
           </Suspense>
         ) : (
           <div className="space-y-8 sm:space-y-10">
@@ -448,7 +458,7 @@ export default function App() {
       <footer className={`border-t ${theme.borderSubtle}`}>
         <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-sm flex flex-wrap items-center justify-between gap-2 ${theme.muted}`}>
           <span>NCTB নবম–দশম শ্রেণির পাঠ্যবই (২০২৬ শিক্ষাবর্ষ) অনুসারে তৈরি</span>
-          <span>রসায়ন • পদার্থবিজ্ঞান • জীববিজ্ঞান ও উচ্চতর গণিত শীঘ্রই</span>
+          <span>রসায়ন • পদার্থবিজ্ঞান • গণিত • উচ্চতর গণিত • জীববিজ্ঞান শীঘ্রই</span>
         </div>
       </footer>
     </div>

@@ -226,3 +226,16 @@
     transform: rotate(22deg);
   }
 }
+
+/* Projector / present mode for animation stages */
+figure:fullscreen {
+  overflow-y: auto;
+  padding: 12px 24px;
+  background: #f5f7f6;
+}
+.dark figure:fullscreen {
+  background: #070d1a;
+}
+figure:fullscreen h3 {
+  font-size: 1.6rem;
+}

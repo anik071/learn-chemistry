@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Pause, Play, RotateCcw, Lightbulb } from 'lucide-react';
+import { Pause, Play, RotateCcw, Lightbulb, Maximize2, Minimize2 } from 'lucide-react';
 
 /* ------------------------------------------------------------------ */
 /* Math helpers                                                        */
@@ -137,6 +137,20 @@ export function AnimStage({
   const inView = useInView(wrapRef);
   const [playing, setPlaying] = useState(!reduced);
   const [t, setT] = useState(reduced ? staticT : 0);
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const on = () => setFull(document.fullscreenElement === wrapRef.current);
+    document.addEventListener('fullscreenchange', on);
+    return () => document.removeEventListener('fullscreenchange', on);
+  }, []);
+  const toggleFull = () => {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else wrapRef.current?.requestFullscreen?.();
+    } catch {
+      /* fullscreen not allowed */
+    }
+  };
   const tickRef = useRef(onTick);
   tickRef.current = onTick;
   const P = palette(Boolean(theme?.isDark));
@@ -198,12 +212,23 @@ export function AnimStage({
           >
             <RotateCcw className="w-4 h-4" />
           </button>
+          {typeof document !== 'undefined' && document.fullscreenEnabled && (
+            <button
+              type="button"
+              onClick={toggleFull}
+              aria-label={full ? 'প্রজেক্টর মোড বন্ধ করো' : 'প্রজেক্টর মোডে বড় করে দেখাও'}
+              className={`press inline-flex items-center justify-center gap-1.5 h-11 px-3 rounded-xl border ${theme.cardStatic} hover:border-emerald-500/60`}
+            >
+              {full ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              <span className="hidden lg:inline text-sm">{full ? 'ছোট করো' : 'প্রজেক্টর'}</span>
+            </button>
+          )}
         </div>
       </figcaption>
 
       <div className="px-3 sm:px-5">
         <div className="rounded-xl overflow-x-auto overflow-y-hidden no-scrollbar border border-black/5 dark:border-white/5" style={{ background: P.stage }}>
-          <svg viewBox={viewBox} className="w-full min-w-[520px] max-w-[860px] mx-auto h-auto block select-none" role="img" aria-label={title}>
+          <svg viewBox={viewBox} className={`w-full min-w-[520px] mx-auto h-auto block select-none ${full ? 'max-w-[min(100%,135vh)]' : 'max-w-[860px]'}`} role="img" aria-label={title}>
             {children(t, P)}
           </svg>
         </div>

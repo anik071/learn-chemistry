@@ -121,6 +121,28 @@ function BiologyArt() {
   );
 }
 
+function HigherMathArt() {
+  const rows = [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1], [1, 4, 6, 4, 1], [1, 5, 10, 10, 5, 1]];
+  return (
+    <svg viewBox="0 0 360 300" className="w-full h-full" aria-hidden="true">
+      {rows.map((r, i) =>
+        r.map((v, j) => {
+          const x = 180 + (j - i / 2) * 44;
+          const y = 40 + i * 40;
+          return (
+            <g key={`${i}-${j}`} className="bob" style={{ animationDuration: `${4 + ((i + j) % 3)}s`, animationDelay: `${-(i * 0.4 + j * 0.2)}s` }}>
+              <circle cx={x} cy={y} r="17" fill={i === 5 ? '#10b981' : 'none'} fillOpacity={i === 5 ? 0.18 : 0} stroke="currentColor" strokeOpacity="0.35" strokeWidth="2" />
+              <text x={x} y={y + 5} textAnchor="middle" fontSize="14" fontWeight="700" fill={i === 5 ? '#10b981' : 'currentColor'} fillOpacity={i === 5 ? 1 : 0.7}>
+                {v}
+              </text>
+            </g>
+          );
+        })
+      )}
+    </svg>
+  );
+}
+
 function MathArt() {
   return (
     <svg viewBox="0 0 360 300" className="w-full h-full" aria-hidden="true">
@@ -143,7 +165,7 @@ function MathArt() {
 }
 
 export default function HeroArt({ subject }) {
-  const Art = { chemistry: ChemistryArt, physics: PhysicsArt, biology: BiologyArt, math: MathArt }[subject] || ChemistryArt;
+  const Art = { chemistry: ChemistryArt, physics: PhysicsArt, biology: BiologyArt, math: MathArt, hmath: HigherMathArt }[subject] || ChemistryArt;
   return (
     <div className="w-full max-w-[380px] aspect-[6/5] text-slate-700 dark:text-slate-300">
       <Art />

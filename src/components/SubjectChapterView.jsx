@@ -12,10 +12,15 @@ import {
   Loader2,
   Clock,
   Trophy,
+  GraduationCap,
+  ListOrdered,
 } from 'lucide-react';
+import { TeachTab, ExamplesTab } from './TeachPanels.jsx';
 
 const TABS = [
   { id: 'animation', label: 'Live Animation', bn: 'অ্যানিমেশন', icon: Clapperboard },
+  { id: 'teach', label: 'Teach', bn: 'ক্লাসে পড়াও', icon: GraduationCap },
+  { id: 'examples', label: 'Worked Examples', bn: 'উদাহরণ', icon: ListOrdered },
   { id: 'visuals', label: 'Visuals', bn: 'ভিজ্যুয়াল', icon: Eye },
   { id: 'theory', label: 'Theory', bn: 'তত্ত্ব', icon: FileText },
   { id: 'formulas', label: 'Formulas', bn: 'সূত্র', icon: Calculator },
@@ -76,12 +81,18 @@ export default function SubjectChapterView({ chapter, totalChapters, onBack, onS
   const isReady = chapter.status !== 'coming_soon' && Boolean(loader);
   const AnimComp = config.anims?.[chapter.id];
   const VisualsComp = config.visuals?.[chapter.id];
-  const formulas = config.formulas?.[chapter.id] || [];
-  const tabs = TABS.filter((tb) => (tb.id === 'animation' ? Boolean(AnimComp) : true));
+  const formulas = config.formulas?.[chapter.id] || data?.formulas || [];
+  const tabs = TABS.filter((tb) => {
+    if (tb.id === 'animation') return Boolean(AnimComp);
+    if (tb.id === 'visuals') return Boolean(VisualsComp);
+    if (tb.id === 'teach') return Boolean(config.hasTeach);
+    if (tb.id === 'examples') return Boolean(config.hasExamples);
+    return true;
+  });
 
   useEffect(() => {
     let cancelled = false;
-    setActiveTab(AnimComp ? 'animation' : 'visuals');
+    setActiveTab(AnimComp ? 'animation' : VisualsComp ? 'visuals' : 'theory');
     setMcqAnswers({});
     setOpenShortIdx(0);
     if (!isReady) {
@@ -249,7 +260,10 @@ export default function SubjectChapterView({ chapter, totalChapters, onBack, onS
               </div>
             )}
 
-            {activeTab === 'formulas' && (
+            {activeTab === 'teach' && !loading && data && <TeachTab teach={data.teach} theme={theme} />}
+            {activeTab === 'examples' && !loading && data && <ExamplesTab examples={data.examples} theme={theme} />}
+
+            {activeTab === 'formulas' && (config.formulas || (!loading && data)) && (
               <div className={`rounded-2xl border p-5 sm:p-8 ${theme.cardStatic}`}>
                 <SectionHeading theme={theme} title="গুরুত্বপূর্ণ সূত্র, সমীকরণ ও উদাহরণ" sub={config.formulasSub(chapter)} />
                 {formulas.length === 0 ? (
@@ -273,7 +287,7 @@ export default function SubjectChapterView({ chapter, totalChapters, onBack, onS
               </div>
             )}
 
-            {(activeTab === 'theory' || activeTab === 'qa') && (loading || !data) && (
+            {(['theory', 'qa', 'teach', 'examples'].includes(activeTab) || (activeTab === 'formulas' && !config.formulas)) && (loading || !data) && (
               <div className={`rounded-2xl border ${theme.cardStatic}`}>
                 <Loading theme={theme} text={`অধ্যায় ${chapter.bnNumber} লোড হচ্ছে...`} />
               </div>
