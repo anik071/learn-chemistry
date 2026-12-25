@@ -4,7 +4,8 @@ export const SUBJECTS = [
   { id: 'chemistry', label: 'Chemistry', labelBn: 'রসায়ন', icon: FlaskConical, active: true },
   { id: 'physics', label: 'Physics', labelBn: 'পদার্থবিজ্ঞান', icon: Atom, active: false },
   { id: 'biology', label: 'Biology', labelBn: 'জীববিজ্ঞান', icon: Dna, active: false },
-  { id: 'math', label: 'Higher Math', labelBn: 'উচ্চতর গণিত', icon: Calculator, active: false },
+  { id: 'math', label: 'Math', labelBn: 'গণিত', icon: Calculator, active: false },
+  { id: 'hmath', label: 'Higher Math', labelBn: 'উচ্চতর গণিত', icon: Calculator, active: false },
 ];
 
 export const CHAPTERS = [
