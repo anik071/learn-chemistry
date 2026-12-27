@@ -9,6 +9,7 @@ const visualModules = import.meta.glob('./physics/Chapter*Visuals.jsx');
 const animModules = import.meta.glob('./anim/phys/PhysAnim*.jsx');
 
 const CONFIG = {
+  problemTypes: () => import('../data/problemTypes/physics.js'),
   subjectBn: 'পদার্থবিজ্ঞান',
   chapters: PHYSICS_CHAPTERS,
   dataLoaders: Object.fromEntries(range(13).map((i) => [i, dataModules[`../data/physics/chapter${i}.js`]])),
