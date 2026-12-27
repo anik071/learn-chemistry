@@ -146,7 +146,7 @@ function BloodGroups({ theme }) {
             )}
             {ANTIBODY[rec].map((ab, i) => (
               <text key={ab} x={350 + i * 240 + Math.sin(t * 2 + i) * 6} y={80} fontSize={14} fontWeight={700} fill={P.blue}>
-                Y{ab}
+                অ্যান্টিবডি-{ab}
               </text>
             ))}
           </g>
