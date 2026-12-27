@@ -86,7 +86,7 @@ export default function SubjectChapterView({ chapter, totalChapters, onBack, onS
   const tabs = TABS.filter((tb) => {
     if (tb.id === 'animation') return Boolean(AnimComp);
     if (tb.id === 'visuals') return Boolean(VisualsComp);
-    if (tb.id === 'types') return Boolean(config.problemTypes);
+    if (tb.id === 'types') return Boolean(config.problemTypes || config.typesInData);
     if (tb.id === 'examples') return Boolean(config.hasExamples);
     return true;
   });
@@ -241,7 +241,7 @@ export default function SubjectChapterView({ chapter, totalChapters, onBack, onS
                     }`}
                   >
                     <TabIcon className="w-4 h-4" />
-                    <span>{tab.label}</span>
+                    <span>{config.tabLabels?.[tab.id] || tab.label}</span>
                   </button>
                 );
               })}
@@ -275,12 +275,18 @@ export default function SubjectChapterView({ chapter, totalChapters, onBack, onS
             )}
 
             {activeTab === 'types' &&
-              (typesBook ? <ProblemTypesTab types={typesBook[chapter.id]} theme={theme} /> : <Loading theme={theme} text="প্রশ্নের ধরন লোড হচ্ছে…" />)}
+              (config.typesInData ? (
+                !loading && data ? <ProblemTypesTab types={data.problemTypes} theme={theme} /> : <Loading theme={theme} text="প্রশ্নের ধরন লোড হচ্ছে…" />
+              ) : typesBook ? (
+                <ProblemTypesTab types={typesBook[chapter.id]} theme={theme} />
+              ) : (
+                <Loading theme={theme} text="প্রশ্নের ধরন লোড হচ্ছে…" />
+              ))}
             {activeTab === 'examples' && !loading && data && <ExamplesTab examples={data.examples} theme={theme} />}
 
             {activeTab === 'formulas' && (config.formulas || (!loading && data)) && (
               <div className={`rounded-2xl border p-5 sm:p-8 ${theme.cardStatic}`}>
-                <SectionHeading theme={theme} title="গুরুত্বপূর্ণ সূত্র, সমীকরণ ও উদাহরণ" sub={config.formulasSub(chapter)} />
+                <SectionHeading theme={theme} title={config.formulasTitle || "গুরুত্বপূর্ণ সূত্র, সমীকরণ ও উদাহরণ"} sub={config.formulasSub(chapter)} />
                 {formulas.length === 0 ? (
                   <p className={`text-sm ${theme.muted}`}>এই অধ্যায়ের সূত্র শীঘ্রই যুক্ত হবে।</p>
                 ) : (
@@ -288,7 +294,7 @@ export default function SubjectChapterView({ chapter, totalChapters, onBack, onS
                     {formulas.map((f, idx) => (
                       <article key={idx} className={`enter rounded-2xl border p-5 space-y-3 ${theme.innerBox}`} style={{ '--i': idx }}>
                         <h3 className="font-bold text-sm sm:text-base text-emerald-600 dark:text-emerald-400">{f.title}</h3>
-                        <div className={`rounded-xl border px-4 py-3.5 font-mono text-[13px] sm:text-sm font-semibold leading-relaxed overflow-x-auto ${theme.cardStatic}`}>
+                        <div className={`rounded-xl border px-4 py-3.5 ${config.plainFacts ? "" : "font-mono"} text-[13px] sm:text-sm font-semibold leading-relaxed overflow-x-auto ${theme.cardStatic}`}>
                           {f.formula}
                         </div>
                         <p className={`text-sm leading-relaxed ${theme.subtle}`}>
