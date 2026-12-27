@@ -1,19 +1,19 @@
-# NCTB Science Lab — Class 9–10 Chemistry, Physics, Math & Higher Math
+# NCTB Science Lab — Class 9–10 Chemistry, Physics, Biology, Math & Higher Math
 
-Animated, interactive lessons for every chapter of the NCTB Class 9–10 Chemistry (12 chapters), Physics (13 chapters), General Math (গণিত, 17 chapters) and Higher Math (উচ্চতর গণিত, 14 chapters) textbooks. Biology shows its chapter outline and is marked "coming soon".
+Animated, interactive lessons for every chapter of the NCTB Class 9–10 Chemistry (12 chapters), Physics (13 chapters), Biology (জীববিজ্ঞান, 14 chapters), General Math (গণিত, 17 chapters) and Higher Math (উচ্চতর গণিত, 14 chapters) textbooks.
 
-The two math subjects are written for teachers as well as students: every chapter has a 40-minute lesson plan, step-by-step worked examples, and a projector mode for the animations.
+Every chapter in every subject has a **Problem Types** tab: the kinds of questions the board exam asks from that chapter, how to recognise each one, the steps to solve it, a worked sample (solution hidden until clicked) and the usual trap. Biology chapters are built around labelled, clickable diagrams (cell, heart, kidney, brain, flower, DNA …) and small simulations (blood-group mixing, BMI/BMR, reflex arc, natural selection, the 10% energy pyramid).
 
 ## What each chapter has
 
 | Tab | What it does |
 | --- | --- |
 | **Live Animation** | Hand-built SVG explainers with play/pause, restart and sliders (Bohr atom, diffusion, titration, blast furnace, Vernier caliper, refraction, induction, half-life …) |
-| Teach (math) | Learning outcomes, a timed lesson flow with board notes, common misconceptions, questions to ask the class (answers hidden until clicked), a group activity and homework |
+| **Problem Types** | Question types per chapter with "how to spot it", solving steps, a sample with a hidden solution, and a common mistake |
 | Worked Examples (math) | Textbook-style problems revealed one step at a time with "next step" / "show all", for solving live on the board |
-| Visuals | The original interactive diagrams and tables |
+| Visuals (chemistry, physics) | The original interactive diagrams and tables |
 | Theory | Section-by-section notes |
-| Formulas | Key formulas and worked examples |
+| Formulas / Key Facts | Key formulas (Key Facts with numbers and definitions in biology) |
 | Exam Q&A | MCQs with score + explanations, creative questions, short questions |
 
 ## Project layout
@@ -31,14 +31,17 @@ src/
     anim/phys/PhysAnim1-13.jsx    physics animations (lazy-loaded per chapter)
     anim/math/MathAnim1-17.jsx    general math animations
     anim/hmath/HMathAnim1-14.jsx  higher math animations
+    anim/bio/BioAnim1-14.jsx      biology animations and labelled diagrams
+    anim/bio/bkit.jsx             Explorer (click a part to highlight and explain it), Chips
     anim/mkit.jsx                 graph helpers (scale, Axes, fnPath, ClipBox)
-    MathChapterView.jsx, HigherMathChapterView.jsx   math configs
-    TeachPanels.jsx               Teach and Worked Examples tabs
+    MathChapterView.jsx, HigherMathChapterView.jsx, BiologyChapterView.jsx   subject configs
+    StudyPanels.jsx               Problem Types and Worked Examples tabs
   data/
     chapters/, physics/           chapter content
-    math/, hmath/                 math chapter content (theory, formulas, examples, MCQ, CQ, teach guide)
-    mathChaptersMeta.js           math chapter lists with textbook page numbers
-    upcomingSubjects.js           Biology chapter outline (content empty for now)
+    math/, hmath/                 math chapter content (theory, formulas, examples, MCQ, CQ)
+    biology/chapter1-14.js        biology content (theory, key facts, MCQ, CQ, problem types)
+    problemTypes/                 problem types for chemistry, physics, math, hmath
+    mathChaptersMeta.js, biologyChaptersMeta.js   chapter lists with textbook page numbers
 ```
 
 To add an animation for a new chapter, create `src/components/anim/<subject>/<Prefix>Anim<N>.jsx` that renders one or more `<AnimStage>` blocks — it is picked up automatically.
