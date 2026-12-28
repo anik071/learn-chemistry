@@ -12,14 +12,14 @@ import {
   Loader2,
   Clock,
   Trophy,
-  GraduationCap,
   ListOrdered,
+  Puzzle,
 } from 'lucide-react';
-import { TeachTab, ExamplesTab } from './TeachPanels.jsx';
+import { ExamplesTab, ProblemTypesTab } from './StudyPanels.jsx';
 
 const TABS = [
   { id: 'animation', label: 'Live Animation', bn: 'অ্যানিমেশন', icon: Clapperboard },
-  { id: 'teach', label: 'Teach', bn: 'ক্লাসে পড়াও', icon: GraduationCap },
+  { id: 'types', label: 'Problem Types', bn: 'প্রশ্নের ধরন', icon: Puzzle },
   { id: 'examples', label: 'Worked Examples', bn: 'উদাহরণ', icon: ListOrdered },
   { id: 'visuals', label: 'Visuals', bn: 'ভিজ্যুয়াল', icon: Eye },
   { id: 'theory', label: 'Theory', bn: 'তত্ত্ব', icon: FileText },
@@ -76,6 +76,7 @@ export default function SubjectChapterView({ chapter, totalChapters, onBack, onS
   const [mcqAnswers, setMcqAnswers] = useState({});
   const [openCqId, setOpenCqId] = useState(null);
   const [openShortIdx, setOpenShortIdx] = useState(0);
+  const [typesBook, setTypesBook] = useState(null);
 
   const loader = config.dataLoaders[chapter.id];
   const isReady = chapter.status !== 'coming_soon' && Boolean(loader);
@@ -85,10 +86,23 @@ export default function SubjectChapterView({ chapter, totalChapters, onBack, onS
   const tabs = TABS.filter((tb) => {
     if (tb.id === 'animation') return Boolean(AnimComp);
     if (tb.id === 'visuals') return Boolean(VisualsComp);
-    if (tb.id === 'teach') return Boolean(config.hasTeach);
+    if (tb.id === 'types') return Boolean(config.problemTypes || config.typesInData);
     if (tb.id === 'examples') return Boolean(config.hasExamples);
     return true;
   });
+
+  useEffect(() => {
+    if (!config.problemTypes || typesBook) return undefined;
+    let cancelled = false;
+    config
+      .problemTypes()
+      .then((m) => !cancelled && setTypesBook(m.default))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config]);
 
   useEffect(() => {
     let cancelled = false;
@@ -227,7 +241,7 @@ export default function SubjectChapterView({ chapter, totalChapters, onBack, onS
                     }`}
                   >
                     <TabIcon className="w-4 h-4" />
-                    <span>{tab.label}</span>
+                    <span>{config.tabLabels?.[tab.id] || tab.label}</span>
                   </button>
                 );
               })}
@@ -260,12 +274,19 @@ export default function SubjectChapterView({ chapter, totalChapters, onBack, onS
               </div>
             )}
 
-            {activeTab === 'teach' && !loading && data && <TeachTab teach={data.teach} theme={theme} />}
+            {activeTab === 'types' &&
+              (config.typesInData ? (
+                !loading && data ? <ProblemTypesTab types={data.problemTypes} theme={theme} /> : <Loading theme={theme} text="প্রশ্নের ধরন লোড হচ্ছে…" />
+              ) : typesBook ? (
+                <ProblemTypesTab types={typesBook[chapter.id]} theme={theme} />
+              ) : (
+                <Loading theme={theme} text="প্রশ্নের ধরন লোড হচ্ছে…" />
+              ))}
             {activeTab === 'examples' && !loading && data && <ExamplesTab examples={data.examples} theme={theme} />}
 
             {activeTab === 'formulas' && (config.formulas || (!loading && data)) && (
               <div className={`rounded-2xl border p-5 sm:p-8 ${theme.cardStatic}`}>
-                <SectionHeading theme={theme} title="গুরুত্বপূর্ণ সূত্র, সমীকরণ ও উদাহরণ" sub={config.formulasSub(chapter)} />
+                <SectionHeading theme={theme} title={config.formulasTitle || "গুরুত্বপূর্ণ সূত্র, সমীকরণ ও উদাহরণ"} sub={config.formulasSub(chapter)} />
                 {formulas.length === 0 ? (
                   <p className={`text-sm ${theme.muted}`}>এই অধ্যায়ের সূত্র শীঘ্রই যুক্ত হবে।</p>
                 ) : (
@@ -273,7 +294,7 @@ export default function SubjectChapterView({ chapter, totalChapters, onBack, onS
                     {formulas.map((f, idx) => (
                       <article key={idx} className={`enter rounded-2xl border p-5 space-y-3 ${theme.innerBox}`} style={{ '--i': idx }}>
                         <h3 className="font-bold text-sm sm:text-base text-emerald-600 dark:text-emerald-400">{f.title}</h3>
-                        <div className={`rounded-xl border px-4 py-3.5 font-mono text-[13px] sm:text-sm font-semibold leading-relaxed overflow-x-auto ${theme.cardStatic}`}>
+                        <div className={`rounded-xl border px-4 py-3.5 ${config.plainFacts ? "" : "font-mono"} text-[13px] sm:text-sm font-semibold leading-relaxed overflow-x-auto ${theme.cardStatic}`}>
                           {f.formula}
                         </div>
                         <p className={`text-sm leading-relaxed ${theme.subtle}`}>
@@ -287,7 +308,7 @@ export default function SubjectChapterView({ chapter, totalChapters, onBack, onS
               </div>
             )}
 
-            {(['theory', 'qa', 'teach', 'examples'].includes(activeTab) || (activeTab === 'formulas' && !config.formulas)) && (loading || !data) && (
+            {(['theory', 'qa', 'examples'].includes(activeTab) || (activeTab === 'formulas' && !config.formulas)) && (loading || !data) && (
               <div className={`rounded-2xl border ${theme.cardStatic}`}>
                 <Loading theme={theme} text={`অধ্যায় ${chapter.bnNumber} লোড হচ্ছে...`} />
               </div>

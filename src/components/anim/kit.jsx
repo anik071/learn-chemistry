@@ -170,7 +170,7 @@ export function AnimStage({
     let raf;
     let last = performance.now();
     const loop = (now) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
       tickRef.current?.(dt);
       setT((p) => p + dt);

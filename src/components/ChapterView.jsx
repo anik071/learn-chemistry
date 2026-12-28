@@ -9,6 +9,7 @@ const visualModules = import.meta.glob('./chapters/Chapter*Visuals.jsx');
 const animModules = import.meta.glob('./anim/chem/ChemAnim*.jsx');
 
 const CONFIG = {
+  problemTypes: () => import('../data/problemTypes/chemistry.js'),
   subjectBn: 'রসায়ন',
   chapters: CHAPTERS,
   dataLoaders: Object.fromEntries(range(12).map((i) => [i, dataModules[`../data/chapters/chapter${i}.js`]])),

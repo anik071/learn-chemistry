@@ -21,6 +21,7 @@ import {
 import { SUBJECTS as RAW_SUBJECTS, CHAPTERS } from './data/chaptersMeta.js';
 import { PHYSICS_CHAPTERS } from './data/physicsChaptersMeta.js';
 import { MATH_CHAPTERS, HMATH_CHAPTERS } from './data/mathChaptersMeta.js';
+import { BIO_CHAPTERS } from './data/biologyChaptersMeta.js';
 import { UPCOMING_SUBJECTS } from './data/upcomingSubjects.js';
 import HeroArt from './components/HeroArt.jsx';
 
@@ -28,11 +29,12 @@ const ChapterView = lazy(() => import('./components/ChapterView.jsx'));
 const PhysicsChapterView = lazy(() => import('./components/PhysicsChapterView.jsx'));
 const MathChapterView = lazy(() => import('./components/MathChapterView.jsx'));
 const HigherMathChapterView = lazy(() => import('./components/HigherMathChapterView.jsx'));
-const VIEWS = { chemistry: ChapterView, physics: PhysicsChapterView, math: MathChapterView, hmath: HigherMathChapterView };
+const BiologyChapterView = lazy(() => import('./components/BiologyChapterView.jsx'));
+const VIEWS = { chemistry: ChapterView, physics: PhysicsChapterView, math: MathChapterView, hmath: HigherMathChapterView, biology: BiologyChapterView };
 
 const ICON_MAP = { chemistry: FlaskConical, physics: Atom, biology: Dna, math: Calculator, hmath: Sigma };
 const SUBJECTS = RAW_SUBJECTS.map((s) => ({ ...s, icon: ICON_MAP[s.id] || FlaskConical }));
-const LISTS = { chemistry: CHAPTERS, physics: PHYSICS_CHAPTERS, math: MATH_CHAPTERS, hmath: HMATH_CHAPTERS };
+const LISTS = { chemistry: CHAPTERS, physics: PHYSICS_CHAPTERS, math: MATH_CHAPTERS, hmath: HMATH_CHAPTERS, biology: BIO_CHAPTERS };
 const SUBJECT_COPY = {
   chemistry: {
     title: 'রসায়ন - নবম ও দশম শ্রেণি',
@@ -42,12 +44,17 @@ const SUBJECT_COPY = {
   math: {
     title: 'গণিত - নবম ও দশম শ্রেণি',
     en: 'Mathematics — Class 9–10',
-    lead: 'সংখ্যারেখা থেকে পরিসংখ্যান — প্রতিটি অধ্যায়ে চলমান অ্যানিমেশন, ধাপে ধাপে সমাধান আর ক্লাসে পড়ানোর পূর্ণ পাঠ পরিকল্পনা।',
+    lead: 'সংখ্যারেখা থেকে পরিসংখ্যান — প্রতিটি অধ্যায়ে চলমান অ্যানিমেশন, ধাপে ধাপে সমাধান আর কোন প্রশ্ন কীভাবে করবে তার কৌশল।',
   },
   hmath: {
     title: 'উচ্চতর গণিত - নবম ও দশম শ্রেণি',
     en: 'Higher Mathematics — Class 9–10',
     lead: 'ফাংশনের লেখচিত্র, প্যাসকেলের ত্রিভুজ, ভেক্টর আর সম্ভাবনা — নিজে স্লাইডার ঘুরিয়ে দেখো, তারপর ধাপে ধাপে সমাধান মিলিয়ে নাও।',
+  },
+  biology: {
+    title: 'জীববিজ্ঞান - নবম ও দশম শ্রেণি',
+    en: 'Biology — Class 9–10',
+    lead: 'কোষের ভেতর থেকে বাস্তুতন্ত্র পর্যন্ত — লেবেলযুক্ত চিত্র, চলমান অ্যানিমেশন আর প্রতিটি অধ্যায়ের প্রশ্নের ধরন ও উত্তর লেখার কৌশল।',
   },
   physics: {
     title: 'পদার্থবিজ্ঞান - নবম ও দশম শ্রেণি',
@@ -458,7 +465,7 @@ export default function App() {
       <footer className={`border-t ${theme.borderSubtle}`}>
         <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-sm flex flex-wrap items-center justify-between gap-2 ${theme.muted}`}>
           <span>NCTB নবম–দশম শ্রেণির পাঠ্যবই (২০২৬ শিক্ষাবর্ষ) অনুসারে তৈরি</span>
-          <span>রসায়ন • পদার্থবিজ্ঞান • গণিত • উচ্চতর গণিত • জীববিজ্ঞান শীঘ্রই</span>
+          <span>রসায়ন • পদার্থবিজ্ঞান • জীববিজ্ঞান • গণিত • উচ্চতর গণিত</span>
         </div>
       </footer>
     </div>
