@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AnimStage, AnimList, Segmented, Slider, Label, Readout, seg, easeInOut, lerp } from '../kit.jsx';
-import { Chips } from './bkit.jsx';
+import { Chips, FigureExplorer, fig } from './bkit.jsx';
 
 const STAGES = [
   { id: 'inter', name: 'ইন্টারফেজ', desc: 'বিভাজনের প্রস্তুতি: DNA অনুলিপি হয়ে প্রতিটি ক্রোমোজোম দুটি ক্রোমাটিডের হয়; ক্রোমোজোম সূক্ষ্ম সুতার মতো ক্রোমাটিন জালিকা হিসেবে থাকে — আলাদা করে দেখা যায় না।' },
@@ -313,10 +313,34 @@ function Shapes({ theme }) {
   );
 }
 
+const MICRO = [
+  { id: 'inter', name: 'ইন্টারফেজ', at: [14, 20], desc: 'দুই বিভাজনের মাঝের দশা। নিউক্লিয়াস স্পষ্ট ও গাঢ়; ক্রোমোজোম সূক্ষ্ম সুতার মতো বলে আলাদা চোখে পড়ে না। DNA-র অনুলিপন এ সময়েই হয়।' },
+  { id: 'pro', name: 'প্রোফেজ', at: [45, 18], desc: 'ক্রোমোজোম কুণ্ডলী পাকিয়ে খাটো ও মোটা হয়ে দৃশ্যমান হয় — ছবিতে প্যাঁচানো সুতার জট।' },
+  { id: 'meta', name: 'মেটাফেজ', at: [83, 18], desc: 'ক্রোমোজোমগুলো কোষের মাঝ বরাবর (বিষুবীয় অঞ্চলে) সারি বেঁধে দাঁড়ায় — ক্রোমোজোম গোনা ও দেখার সবচেয়ে ভালো সময়।' },
+  { id: 'ana', name: 'অ্যানাফেজ', at: [15, 66], desc: 'সেন্ট্রোমিয়ার ভাগ হয়ে অপত্য ক্রোমোজোমগুলো দুই মেরুর দিকে সরে যায় — ছবিতে V আকৃতির দুই দল।' },
+  { id: 'telo', name: 'টেলোফেজ', at: [50, 66], desc: 'দুই মেরুতে ক্রোমোজোম জমা হয়ে আবার সরু হতে থাকে; চারপাশে নতুন নিউক্লিয়ার ঝিল্লি তৈরি হয়।' },
+  { id: 'daughter', name: 'অপত্য কোষ', at: [83, 66], desc: 'সাইটোকাইনেসিসে সাইটোপ্লাজম ভাগ হয়ে দুটি অপত্য কোষ — প্রতিটিতে মাতৃকোষের সমান সংখ্যক ক্রোমোজোম।' },
+];
+
+function Micrograph({ theme }) {
+  return (
+    <FigureExplorer
+      theme={theme}
+      parts={MICRO}
+      src={fig('061-071')}
+      initial="meta"
+      chipLabel="দশা বাছাই করো"
+      title="অণুবীক্ষণে আসল মাইটোসিস (পেঁয়াজের মূলের কোষ)"
+      desc="উপরের অ্যানিমেশনে যা দেখলে, অণুবীক্ষণ যন্ত্রে সেটি আসলে এমন দেখায়। প্রতিটি দশা চিনে নাও, তারপর ‘নিজেকে যাচাই’ দিয়ে পরীক্ষা করো।"
+    />
+  );
+}
+
 export default function BioAnim3({ theme }) {
   return (
     <AnimList>
       <Mitosis theme={theme} />
+      <Micrograph theme={theme} />
       <MitoMeio theme={theme} />
       <Shapes theme={theme} />
     </AnimList>

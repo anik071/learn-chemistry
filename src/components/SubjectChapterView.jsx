@@ -14,11 +14,13 @@ import {
   Trophy,
   ListOrdered,
   Puzzle,
+  Images,
 } from 'lucide-react';
-import { ExamplesTab, ProblemTypesTab } from './StudyPanels.jsx';
+import { ExamplesTab, ProblemTypesTab, FiguresTab } from './StudyPanels.jsx';
 
 const TABS = [
   { id: 'animation', label: 'Live Animation', bn: 'অ্যানিমেশন', icon: Clapperboard },
+  { id: 'figures', label: 'Figures', bn: 'চিত্র', icon: Images },
   { id: 'types', label: 'Problem Types', bn: 'প্রশ্নের ধরন', icon: Puzzle },
   { id: 'examples', label: 'Worked Examples', bn: 'উদাহরণ', icon: ListOrdered },
   { id: 'visuals', label: 'Visuals', bn: 'ভিজ্যুয়াল', icon: Eye },
@@ -88,6 +90,7 @@ export default function SubjectChapterView({ chapter, totalChapters, onBack, onS
     if (tb.id === 'visuals') return Boolean(VisualsComp);
     if (tb.id === 'types') return Boolean(config.problemTypes || config.typesInData);
     if (tb.id === 'examples') return Boolean(config.hasExamples);
+    if (tb.id === 'figures') return Boolean(config.figures?.[chapter.id]?.length);
     return true;
   });
 
@@ -271,6 +274,12 @@ export default function SubjectChapterView({ chapter, totalChapters, onBack, onS
                 ) : (
                   <p className={theme.muted}>এই অধ্যায়ের ভিজ্যুয়াল শীঘ্রই আসছে।</p>
                 )}
+              </div>
+            )}
+
+            {activeTab === 'figures' && (
+              <div className={`rounded-2xl border p-4 sm:p-6 ${theme.cardStatic}`}>
+                <FiguresTab figures={config.figures[chapter.id]} srcOf={config.figureSrc} credit={config.figureCredit} theme={theme} />
               </div>
             )}
 

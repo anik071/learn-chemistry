@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AnimStage, AnimList, Segmented, Slider, Readout } from '../kit.jsx';
+import { FigureExplorer, fig } from './bkit.jsx';
 
 const PAIR = { A: 'T', T: 'A', G: 'C', C: 'G' };
 const SEQ = ['A', 'T', 'G', 'C', 'C', 'A', 'G', 'T', 'A', 'C'];
@@ -229,15 +230,10 @@ function ColorBlind({ theme }) {
               })}
             </g>
           ))}
-          <g transform="translate(500 70)">
-            <circle cx={60} cy={60} r={56} fill={P.faint} />
-            {Array.from({ length: 70 }).map((_, i) => {
-              const a = i * 2.4, r = 6 + (i * 37) % 48;
-              const x = 60 + r * Math.cos(a), y = 60 + r * Math.sin(a);
-              const inside = Math.abs(x - 60) < 18 && Math.abs(y - 60) < 26;
-              return <circle key={i} cx={x} cy={y} r={4 + (i % 3)} fill={inside ? P.orange : P.lime} fillOpacity={0.85} />;
-            })}
-            <text x={60} y={142} textAnchor="middle" fontSize={11} fill={P.muted}>ইশিহারা চার্টের ধারণা</text>
+          <g>
+            <image href={fig('272-297')} x={490} y={60} width={140} height={140} preserveAspectRatio="xMidYMid meet" />
+            <text x={560} y={218} textAnchor="middle" fontSize={11} fill={P.muted}>ইশিহারা প্লেট (পাঠ্যবই)</text>
+            <text x={560} y={234} textAnchor="middle" fontSize={11} fill={P.muted}>বর্ণান্ধ চোখে সংখ্যা মিলিয়ে যায়</text>
           </g>
         </g>
       )}
@@ -320,9 +316,35 @@ function Selection({ theme }) {
   );
 }
 
+function Book12({ theme }) {
+  return (
+    <FigureExplorer
+      theme={theme}
+      parts={[
+        { id: 'chromo', name: 'নিউক্লিয়াস → ক্রোমোজোম → DNA', src: fig('261-282'), desc: 'নিউক্লিয়াসের ভেতরে ক্রোমাটিন সুতা; প্রতিটি ক্রোমোজোম DNA অণু ও হিস্টোন প্রোটিন প্যাঁচিয়ে তৈরি।' },
+        { id: 'dna', name: 'DNA-র গঠন', src: fig('262-284'), desc: 'দুই সূত্রের মই — পাশের দণ্ড শর্করা (S) ও ফসফেট (P), ধাপগুলো ক্ষারের জোড়া: A–T ও G–C; পুরোটা প্যাঁচিয়ে ডাবল হেলিক্স।' },
+        { id: 'model', name: 'DNA মডেল তৈরি', src: fig('264-286'), desc: 'স্ট্র, তার ও রঙিন কাগজ দিয়ে মই বানিয়ে প্যাঁচালে ডাবল হেলিক্সের মডেল — পাঠ্যবইয়ের একক কাজ।' },
+        { id: 'rna', name: 'RNA', src: fig('266-287'), desc: 'এক সূত্রের নিউক্লিক এসিড; থায়ামিনের বদলে ইউরাসিল (U), শর্করা রাইবোজ।' },
+        { id: 'rep', name: 'DNA অনুলিপন', src: fig('269-290'), desc: 'দুই সূত্র খুলে যায়, প্রতিটি সূত্রের পাশে পরিপূরক নতুন সূত্র তৈরি হয় — অর্ধ-রক্ষণশীল পদ্ধতি।' },
+        { id: 'mendel', name: 'মেন্ডেলের পরীক্ষা', src: fig('268-288'), desc: 'খাঁটি লম্বা (TT) × খাঁটি খাটো (tt) মটরগাছ → F1 সবই লম্বা (Tt) → F2-এ লম্বা : খাটো = 3 : 1।' },
+        { id: 'karyo', name: 'মানুষের 23 জোড়া ক্রোমোজোম', src: fig('270-291'), desc: '22 জোড়া অটোসোম + 1 জোড়া সেক্স ক্রোমোজোম: মেয়েদের XX, ছেলেদের XY।' },
+        { id: 'sex', name: 'লিঙ্গ নির্ধারণ', src: fig('271-294'), desc: 'বাবার শুক্রাণু X বা Y, মায়ের ডিম্বাণু সবসময় X; X + X = মেয়ে, X + Y = ছেলে।' },
+        { id: 'finger', name: 'DNA ফিঙ্গারপ্রিন্টিং', src: fig('270-292'), desc: 'অপরাধস্থলের (Crime Scene) নমুনার DNA ব্যান্ডের নকশা সন্দেহভাজনদের নকশার সাথে মিলিয়ে দেখা হয় — যার সাথে হুবহু মেলে, অপরাধস্থলে তার উপস্থিতির প্রমাণ মেলে।' },
+        { id: 'thal', name: 'থ্যালাসেমিয়ার উত্তরাধিকার', src: fig('274-300'), desc: 'বাহক বাবা ও বাহক মায়ের সন্তান: 25% সুস্থ, 50% বাহক, 25% থ্যালাসেমিয়া রোগী।' },
+        { id: 'tree', name: 'জৈব অভিব্যক্তির বৃক্ষ', src: fig('277-301'), desc: 'একই আদি পূর্বপুরুষ থেকে শাখা-প্রশাখায় বিভিন্ন জীবগোষ্ঠীর উৎপত্তি।' },
+        { id: 'select', name: 'প্রাকৃতিক নির্বাচন', src: fig('280-302'), desc: 'পাখি সহজে চোখে পড়ে এমন পোকা খেয়ে ফেলে; পরিবেশের সাথে মেলে এমন রঙের পোকা বেঁচে থেকে বংশবৃদ্ধি করে।' },
+      ]}
+      chipLabel="চিত্র বাছাই করো"
+      title="পাঠ্যবইয়ের চিত্রে বংশগতি ও অভিব্যক্তি"
+      desc="ক্রোমোজোম থেকে DNA, মেন্ডেলের পরীক্ষা, লিঙ্গ নির্ধারণ, DNA টেস্ট ও বিবর্তন — বইয়ের আসল চিত্র।"
+    />
+  );
+}
+
 export default function BioAnim12({ theme }) {
   return (
     <AnimList>
+      <Book12 theme={theme} />
       <DNA theme={theme} />
       <SexDet theme={theme} />
       <ColorBlind theme={theme} />

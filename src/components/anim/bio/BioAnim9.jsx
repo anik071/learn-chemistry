@@ -1,89 +1,34 @@
 import React, { useState } from 'react';
 import { AnimStage, AnimList, Slider, Segmented, Readout } from '../kit.jsx';
-import { Explorer, Chips } from './bkit.jsx';
+import { Explorer, Chips, FigureExplorer, fig } from './bkit.jsx';
 
 const SK = [
-  { id: 'skull', name: 'করোটি', desc: 'মস্তিষ্ককে ঘিরে রক্ষা করে। করোটির হাড়গুলো নিশ্চল (অনড়) অস্থিসন্ধিতে জোড়া — নাড়ানো যায় না।' },
-  { id: 'spine', name: 'মেরুদণ্ড', desc: 'একটির ওপর একটি কশেরুকা দিয়ে গঠিত; ভেতরে মেরুরজ্জু সুরক্ষিত থাকে। কশেরুকার মাঝের সন্ধি ঈষৎ সচল — তাই দেহ সামনে, পেছনে ও পাশে বাঁকানো যায়।' },
-  { id: 'ribs', name: 'বক্ষপিঞ্জর', desc: 'পর্শুকা (পাঁজর) ও স্টার্নাম মিলে খাঁচার মতো গঠন — হৃৎপিণ্ড ও ফুসফুসকে রক্ষা করে এবং শ্বাসকার্যে ওঠানামা করে।' },
-  { id: 'arm', name: 'হাত (বাহু)', desc: 'হিউমেরাস, রেডিয়াস-আলনা, কব্জি ও আঙুলের অস্থি। কাঁধে বল ও কোটর সন্ধি, কনুইয়ে কব্জা সন্ধি।' },
-  { id: 'pelvis', name: 'শ্রোণিচক্র', desc: 'নিতম্বের অস্থিচক্র; দেহের ভার পায়ে স্থানান্তর করে এবং উদরের নিচের অঙ্গ রক্ষা করে। ফিমারের সাথে বল ও কোটর সন্ধি।' },
-  { id: 'leg', name: 'পা', desc: 'ফিমার (দেহের দীর্ঘতম অস্থি), টিবিয়া-ফিবুলা, গোড়ালি ও পায়ের পাতার অস্থি। হাঁটুতে কব্জা সন্ধি — দেহের ভার বহন ও চলন।' },
+  { id: 'skull', name: 'করোটি', at: [43, 9], desc: 'মস্তিষ্ককে ঘিরে রক্ষা করে। করোটির হাড়গুলো নিশ্চল (অনড়) অস্থিসন্ধিতে জোড়া — নাড়ানো যায় না।' },
+  { id: 'spine', name: 'মেরুদণ্ড', at: [43, 34], desc: 'একটির ওপর একটি কশেরুকা দিয়ে গঠিত; ভেতরে মেরুরজ্জু সুরক্ষিত থাকে। কশেরুকার মাঝের সন্ধি ঈষৎ সচল — তাই দেহ সামনে, পেছনে ও পাশে বাঁকানো যায়।' },
+  { id: 'ribs', name: 'বক্ষপিঞ্জর', at: [39, 22], desc: 'পর্শুকা (পাঁজর) ও স্টার্নাম মিলে খাঁচার মতো গঠন — হৃৎপিণ্ড ও ফুসফুসকে রক্ষা করে এবং শ্বাসকার্যে ওঠানামা করে।' },
+  { id: 'arm', name: 'হাত (বাহু)', at: [33, 29], desc: 'হিউমেরাস, রেডিয়াস-আলনা, কব্জি ও আঙুলের অস্থি। কাঁধে বল ও কোটর সন্ধি, কনুইয়ে কব্জা সন্ধি।' },
+  { id: 'pelvis', name: 'শ্রোণিচক্র', at: [44, 43], desc: 'নিতম্বের অস্থিচক্র; দেহের ভার পায়ে স্থানান্তর করে এবং উদরের নিচের অঙ্গ রক্ষা করে। ফিমারের সাথে বল ও কোটর সন্ধি।' },
+  { id: 'leg', name: 'পা', at: [39, 60], desc: 'ফিমার (দেহের দীর্ঘতম অস্থি), টিবিয়া-ফিবুলা, গোড়ালি ও পায়ের পাতার অস্থি। হাঁটুতে কব্জা সন্ধি — দেহের ভার বহন ও চলন।' },
+];
+
+const SK_MORE = [
+  { id: 'jt', name: 'বল-কোটর ও কব্জা সন্ধি', src: fig('200-217'), desc: 'কাঁধ ও নিতম্বে বল ও কোটর সন্ধি — সবদিকে ঘোরে; কনুই ও হাঁটুতে কব্জা সন্ধি — এক তলে ভাঁজ হয়।' },
+  { id: 'syn', name: 'সাইনোভিয়াল সন্ধির গঠন', src: fig('200-218'), desc: 'অস্থিপ্রান্ত তরুণাস্থিতে মোড়া, মাঝে পিচ্ছিল সাইনোভিয়াল রস, চারপাশে তন্তুময় ঝিল্লি ও লিগামেন্টের ক্যাপসুল — ঘর্ষণ কমায়, সন্ধি স্থির রাখে।' },
+  { id: 'bt', name: 'বাইসেপস ও ট্রাইসেপস', src: fig('202-220'), desc: 'কনুই ভাঁজে বাইসেপস সংকুচিত, ট্রাইসেপস শিথিল; সোজা করতে উল্টো — বিপরীত পেশিজোড়।' },
+  { id: 'tl', name: 'টেনডন ও লিগামেন্ট', src: fig('203-221'), desc: 'টেনডন পেশিকে অস্থির সাথে, লিগামেন্ট অস্থিকে অস্থির সাথে যুক্ত রাখে।' },
 ];
 
 function Skeleton({ theme }) {
   return (
-    <Explorer
+    <FigureExplorer
       theme={theme}
-      parts={SK}
+      parts={[...SK, ...SK_MORE]}
+      src={fig('197-215')}
       initial="spine"
       chipLabel="অংশ বাছাই করো"
       title="মানবকঙ্কাল: 206টি অস্থির কাঠামো"
-      desc="লম্বা, ছোট, চ্যাপ্টা ও অসমান মোট 206টি অস্থি দিয়ে পূর্ণবয়স্ক মানুষের অন্তঃকঙ্কাল। নখ, চুল, লোম বহিঃকঙ্কালের অংশ। কঙ্কাল আকার দেয়, অঙ্গ রক্ষা করে, ভার বহন করে, চলনে সাহায্য করে এবং অস্থিমজ্জায় লোহিত কণিকা তৈরি করে।"
-    >
-      {(t, P, active, on) => {
-        const C = (id) => (active === id ? P.amber : P.ink);
-        const W = (id) => (active === id ? 5 : 3.5);
-        const sw = Math.sin(t * 2) * 4;
-        return (
-          <g strokeLinecap="round" fill="none">
-            <g transform="translate(52 6) scale(0.74)">
-            <g opacity={on('skull')}>
-              <ellipse cx={200} cy={52} rx={30} ry={34} stroke={C('skull')} strokeWidth={W('skull')} />
-              <circle cx={189} cy={50} r={6} fill={C('skull')} />
-              <circle cx={211} cy={50} r={6} fill={C('skull')} />
-              <path d="M186 74 Q200 84 214 74" stroke={C('skull')} strokeWidth={2.5} />
-            </g>
-            <g opacity={on('spine')}>
-              {Array.from({ length: 12 }).map((_, k) => (
-                <rect key={k} x={194} y={92 + k * 13} width={12} height={9} rx={3} fill={C('spine')} fillOpacity={0.85} />
-              ))}
-            </g>
-            <g opacity={on('ribs')}>
-              {[0, 1, 2, 3, 4, 5].map((k) => (
-                <g key={k}>
-                  <path d={`M200 ${108 + k * 12} Q${160 - k * 2} ${104 + k * 12} ${168 + k * 2} ${132 + k * 12}`} stroke={C('ribs')} strokeWidth={W('ribs') - 1} />
-                  <path d={`M200 ${108 + k * 12} Q${240 + k * 2} ${104 + k * 12} ${232 - k * 2} ${132 + k * 12}`} stroke={C('ribs')} strokeWidth={W('ribs') - 1} />
-                </g>
-              ))}
-            </g>
-            <g opacity={on('arm')}>
-              <path d={`M170 100 L140 106 L130 170 L${122 + sw} 228`} stroke={C('arm')} strokeWidth={W('arm')} />
-              <path d={`M230 100 L260 106 L270 170 L${278 - sw} 228`} stroke={C('arm')} strokeWidth={W('arm')} />
-              <circle cx={140} cy={106} r={6} fill={C('arm')} />
-              <circle cx={260} cy={106} r={6} fill={C('arm')} />
-              <circle cx={130} cy={170} r={5} fill={P.panel} stroke={C('arm')} strokeWidth={2.5} />
-              <circle cx={270} cy={170} r={5} fill={P.panel} stroke={C('arm')} strokeWidth={2.5} />
-            </g>
-            <g opacity={on('pelvis')}>
-              <path d="M168 252 Q200 236 232 252 Q236 276 214 286 L186 286 Q164 276 168 252 Z" stroke={C('pelvis')} strokeWidth={W('pelvis')} />
-            </g>
-            <g opacity={on('leg')}>
-              <path d="M180 284 L174 360 L172 432" stroke={C('leg')} strokeWidth={W('leg')} />
-              <path d="M220 284 L226 360 L228 432" stroke={C('leg')} strokeWidth={W('leg')} />
-              <circle cx={174} cy={360} r={6} fill={P.panel} stroke={C('leg')} strokeWidth={2.5} />
-              <circle cx={226} cy={360} r={6} fill={P.panel} stroke={C('leg')} strokeWidth={2.5} />
-            </g>
-            </g>
-            <rect x={340} y={26} width={286} height={290} rx={16} fill={P.panel} stroke={P.line} />
-            <text x={360} y={56} fontSize={14} fontWeight={700} fill={P.emerald}>অস্থিসন্ধির ধরন</text>
-            {[
-              ['নিশ্চল', 'করোটি', P.muted],
-              ['ঈষৎ সচল', 'মেরুদণ্ড', P.sky],
-              ['পূর্ণ সচল: বল ও কোটর', 'কাঁধ, নিতম্ব', P.emerald],
-              ['পূর্ণ সচল: কব্জা', 'কনুই, হাঁটু, আঙুল', P.amber],
-            ].map(([a, b, c], i) => (
-              <g key={a}>
-                <circle cx={368} cy={86 + i * 52} r={6} fill={c} />
-                <text x={382} y={90 + i * 52} fontSize={13} fontWeight={700} fill={P.ink}>{a}</text>
-                <text x={382} y={108 + i * 52} fontSize={12} fill={P.muted}>{b}</text>
-              </g>
-            ))}
-            <text x={360} y={300} fontSize={11.5} fill={P.muted}>○ চিহ্ন = কব্জা সন্ধি · ● = বল ও কোটর</text>
-          </g>
-        );
-      }}
-    </Explorer>
+      desc="পূর্ণবয়স্ক মানুষের অন্তঃকঙ্কাল 206টি অস্থি দিয়ে গঠিত। পাঠ্যবইয়ের চিত্রে করোটি, বক্ষপিঞ্জর, শ্রোণিচক্র, হাত ও পায়ের অস্থির কাছের ছবিও আছে। সন্ধি ও পেশির চিত্রও বাছাই করে দেখো।"
+    />
   );
 }
 
