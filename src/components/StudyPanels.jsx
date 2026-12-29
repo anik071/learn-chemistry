@@ -167,3 +167,101 @@ export function ProblemTypesTab({ types, theme }) {
     </div>
   );
 }
+
+/**
+ * Gallery of the textbook's own figures for a chapter. Tap a figure to open it
+ * large; arrow keys / buttons move between figures, Esc closes.
+ */
+export function FiguresTab({ figures = [], srcOf, credit, theme }) {
+  const [open, setOpen] = React.useState(null);
+  const total = figures.length;
+  React.useEffect(() => {
+    if (open == null) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(null);
+      if (e.key === 'ArrowRight') setOpen((i) => (i + 1) % total);
+      if (e.key === 'ArrowLeft') setOpen((i) => (i - 1 + total) % total);
+    };
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [open, total]);
+  if (!total) return <p className={theme.muted}>এই অধ্যায়ে পাঠ্যবইয়ের কোনো চিত্র নেই।</p>;
+  return (
+    <div>
+      <div className="mb-4">
+        <h3 className="font-bold text-lg">পাঠ্যবইয়ের চিত্র</h3>
+        <p className={`text-sm mt-0.5 ${theme.muted}`}>এই অধ্যায়ের {total}টি চিত্র — যেকোনোটিতে ট্যাপ করলে বড় করে দেখাবে। {credit}</p>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+        {figures.map(([name, cap], i) => (
+          <button
+            key={name}
+            type="button"
+            onClick={() => setOpen(i)}
+            className={`press group text-left rounded-xl border overflow-hidden hover:border-emerald-500/60 transition-colors ${theme.cardStatic}`}
+          >
+            <div className="bg-white aspect-[4/3] flex items-center justify-center p-2 overflow-hidden">
+              <img src={srcOf(name)} alt={cap} loading="lazy" className="max-w-full max-h-full object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
+            </div>
+            <p className="px-3 py-2.5 text-[13px] leading-snug">
+              <span className="font-semibold text-emerald-600 dark:text-emerald-400 mr-1">চিত্র {i + 1}.</span>
+              {cap}
+            </p>
+          </button>
+        ))}
+      </div>
+      {open != null && (
+        <div role="dialog" aria-modal="true" aria-label={figures[open][1]} className="fixed inset-0 z-50 bg-black/95 backdrop-blur-sm flex flex-col" onClick={() => setOpen(null)}>
+          <div className="flex items-center justify-between gap-3 px-4 py-3 text-white" onClick={(e) => e.stopPropagation()}>
+            <p className="text-sm sm:text-base leading-snug">
+              <span className="font-semibold text-emerald-300 mr-1.5">
+                চিত্র {open + 1}/{total}
+              </span>
+              {figures[open][1]}
+            </p>
+            <button type="button" autoFocus onClick={() => setOpen(null)} aria-label="বন্ধ করো" className="press shrink-0 w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-xl">
+              ×
+            </button>
+          </div>
+          <div className="flex-1 min-h-0 flex items-center justify-center px-2 sm:px-16 pb-4 relative">
+            <img
+              key={open}
+              src={srcOf(figures[open][0])}
+              alt={figures[open][1]}
+              onClick={(e) => e.stopPropagation()}
+              className="fade-in max-w-full max-h-full object-contain rounded-lg bg-white p-2 sm:p-4"
+              style={{ minWidth: 'min(92vw, 640px)', imageRendering: 'auto' }}
+            />
+            <button
+              type="button"
+              aria-label="আগের চিত্র"
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpen((open - 1 + total) % total);
+              }}
+              className="press absolute left-1 sm:left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white text-2xl"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              aria-label="পরের চিত্র"
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpen((open + 1) % total);
+              }}
+              className="press absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white text-2xl"
+            >
+              ›
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
